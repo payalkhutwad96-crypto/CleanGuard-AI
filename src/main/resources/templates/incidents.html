@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{incidents.browserTitle}">Incidents - CleanGuard AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background: #1a1f2e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .brand-icon { width: 42px; height: 42px; background: #28a745; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .brand-text .title { font-size: 1rem; font-weight: 700; color: #fff; }
+    .brand-text .subtitle { font-size: 0.65rem; color: #aab; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; border: 2px solid #28a745; flex-shrink: 0; }
+    .user-info .name { font-size: 0.9rem; font-weight: 600; color: #fff; }
+    .user-status { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #aab; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a745; }
+    .sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 16px 6px; }
+    .sidebar-nav { list-style: none; padding: 0 8px; }
+    .sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #aab; text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    /* .sidebar-nav li a.active is now centralized in fragments/theme.html (uses var(--accent-color)) — do not redefine here. */
+    .sidebar-nav li a i { font-size: 1rem; width: 18px; }
+    .sidebar-promo { margin: 16px; background: linear-gradient(135deg,#1a3c2e,#0f5132); border-radius: 12px; padding: 16px; text-align: center; margin-top: auto; }
+    .sidebar-promo p { font-size: 0.8rem; color: #cde; margin-bottom: 4px; }
+    .sidebar-promo .promo-highlight { font-size: 1rem; font-weight: 700; color: #5bde8e; }
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { background: #fff; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; padding: 0 24px; height: 60px; gap: 16px; flex-shrink: 0; }
+    .search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f4f6f9; border-radius: 8px; padding: 7px 14px; gap: 8px; }
+    .search-bar input { border: none; background: transparent; outline: none; font-size: 0.88rem; color: #555; width: 100%; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #f4f6f9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; color: #555; }
+    .badge-dot { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+    .badge-red { background: #e74c3c; } .badge-green { background: #28a745; }
+    .topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .topbar-user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; }
+    .topbar-user .uname { font-size: 0.88rem; font-weight: 600; color: #222; }
+    .topbar-user .urole { font-size: 0.72rem; color: #888; }
+    .page-content { flex: 1; overflow-y: auto; padding: 24px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 700; color: #1a1f2e; }
+    .page-header p { font-size: 0.85rem; color: #888; }
+    .stat-cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 20px; }
+    .stat-card { border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+    .stat-card.green { background: linear-gradient(135deg,#27ae60,#2ecc71); }
+    .stat-card.red   { background: linear-gradient(135deg,#e74c3c,#ff6b6b); }
+    .stat-card.blue  { background: linear-gradient(135deg,#2980b9,#3498db); }
+    .stat-card.purple{ background: linear-gradient(135deg,#8e44ad,#9b59b6); }
+    .stat-card .label { font-size: 0.78rem; opacity: 0.9; margin-bottom: 4px; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 700; }
+    .stat-card .icon-circle { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .filter-bar { background: #fff; border-radius: 12px; padding: 16px 20px; display: flex; gap: 14px; align-items: center; margin-bottom: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); flex-wrap: wrap; }
+    .filter-bar label { font-size: 0.78rem; font-weight: 600; color: #666; margin-bottom: 4px; display: block; }
+    .filter-bar select { border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; color: #444; outline: none; background: #f9f9f9; }
+    .table-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .table-card h5 { font-size: 1rem; font-weight: 700; color: #1a1f2e; margin-bottom: 16px; }
+    .incidents-table { width: 100%; border-collapse: collapse; }
+    .incidents-table th { font-size: 0.75rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 12px; text-align: left; border-bottom: 2px solid #f0f0f0; }
+    .incidents-table td { padding: 12px 12px; font-size: 0.83rem; color: #333; border-bottom: 1px solid #f8f8f8; vertical-align: middle; }
+    .incidents-table tr:hover td { background: #f9fef9; }
+    .incidents-table tr:last-child td { border-bottom: none; }
+    .location-cell { display: flex; align-items: center; gap: 4px; }
+    .location-cell i { color: #28a745; font-size: 0.8rem; }
+    .badge-status { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .badge-pending  { background: #fff3cd; color: #856404; }
+    .badge-progress { background: #cff4fc; color: #055160; }
+    .badge-resolved { background: #d1e7dd; color: #0a3622; }
+    .action-btns { display: flex; gap: 6px; align-items: center; }
+    .act-btn { width: 28px; height: 28px; border-radius: 6px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; }
+    .act-btn.view   { background: #e3f2fd; color: #2196f3; }
+    .act-btn.delete { background: #fce4ec; color: #e91e63; }
+    .status-select { border: 1.5px solid #e0e0e0; border-radius: 6px; padding: 4px 6px; font-size: 0.75rem; }
+    .no-data { text-align: center; padding: 30px; color: #aaa; font-size: 0.85rem; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; }
+    .modal-box { background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  </style>
+  <!-- Shared appearance CSS (accent variable + dark-mode overrides for all pages) -->
+  <th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>
+</head>
+<body>
+
+<!-- Shared appearance init script — applies saved theme/accent immediately
+     on load, before the rest of the page finishes parsing. ${theme}/
+     ${accentColor} are supplied on every page by GlobalAppearanceModelAdvice. -->
+<th:block th:replace="~{fragments/theme :: themeScript}"></th:block>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div class="brand-text">
+      <div class="title">CleanGuard AI</div>
+      <div class="subtitle" th:text="#{app.subtitle}">AI Waste Monitoring System</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">👤</div>
+    <div class="user-info">
+      <div class="name" th:text="${userName}">Admin User</div>
+      <div class="user-status"><span class="status-dot"></span> <span th:text="#{sidebar.status.online}">Online</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section-label" th:text="#{sidebar.section.mainMenu}">Main Menu</div>
+  <ul class="sidebar-nav">
+    <li><a th:href="@{/dashboard}"><i class="bi bi-grid-1x2-fill"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li><a th:href="@{/monitoring}"><i class="bi bi-camera-video"></i> <span th:text="#{nav.monitoring}">Live Monitoring</span></a></li>
+    <li><a th:href="@{/incidents}" class="active"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{nav.incidents}">Incidents</span></a></li>
+    <li><a th:href="@{/analytics}"><i class="bi bi-bar-chart-line"></i> <span th:text="#{nav.analytics}">Analytics</span></a></li>
+    <li><a th:href="@{/reports}"><i class="bi bi-file-earmark-text"></i> <span th:text="#{nav.reports}">Reports</span></a></li>
+    <li><a th:href="@{/users}"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a></li>
+    <li><a th:href="@{/notifications}"><i class="bi bi-bell"></i> <span th:text="#{nav.notifications}">Notifications</span></a></li>
+    <li><a th:href="@{/profile}"><i class="bi bi-person"></i> <span th:text="#{nav.profile}">Profile</span></a></li>
+    <li><a th:href="@{/settings}"><i class="bi bi-gear"></i> <span th:text="#{nav.settings}">Settings</span></a></li>
+    <li><a th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> <span th:text="#{nav.logout}">Logout</span></a></li>
+  </ul>
+  <div class="sidebar-promo">
+    <div style="font-size:2rem;">🏙️</div>
+    <p th:text="#{sidebar.promo.title}">Make Our City</p>
+    <div class="promo-highlight" th:text="#{sidebar.promo.highlight}">Clean &amp; Green 🌿</div>
+  </div>
+</aside>
+
+<div class="main-wrapper">
+  <div class="topbar">
+    <i class="bi bi-list" style="font-size:1.3rem;color:#555;cursor:pointer;" onclick="toggleSidebar()"></i>
+    <div class="search-bar">
+      <i class="bi bi-search" style="color:#aaa;"></i>
+      <input type="text" id="incidentSearchInput" oninput="applyIncidentFilters()" th:placeholder="#{incidents.search.placeholder}" placeholder="Search incidents...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-bell"></i><span class="badge-dot badge-red" th:text="${unreadNotificationCount}">5</span></div>
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-envelope"></i><span class="badge-dot badge-green" th:text="${unreadNotificationCount}">3</span></div>
+      <div class="topbar-user" onclick="window.location.href='/profile'">
+        <div class="av">👤</div>
+        <div><div class="uname" th:text="${userName}">Admin User</div><div class="urole" th:text="#{common.role.administrator}">Administrator</div></div>
+        <i class="bi bi-chevron-down" style="font-size:0.75rem;color:#888;"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="page-header">
+      <div>
+        <h2 th:text="#{incidents.title}">Incidents</h2>
+        <p th:text="#{incidents.subtitle}">All AI-detected waste incidents tracked in the system.</p>
+      </div>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card green"><div><div class="label" th:text="#{dashboard.stat.totalIncidents.label}">Total Incidents</div><div class="value" th:text="${totalIncidents}">0</div></div><div class="icon-circle"><i class="bi bi-trash"></i></div></div>
+      <div class="stat-card red"><div><div class="label" th:text="#{incidents.status.pending}">Pending</div><div class="value" th:text="${pendingIncidents}">0</div></div><div class="icon-circle"><i class="bi bi-hourglass-split"></i></div></div>
+      <div class="stat-card blue"><div><div class="label" th:text="#{incidents.status.inProgress}">In Progress</div><div class="value" th:text="${inProgressIncidents}">0</div></div><div class="icon-circle"><i class="bi bi-arrow-repeat"></i></div></div>
+      <div class="stat-card purple"><div><div class="label" th:text="#{incidents.status.resolved}">Resolved</div><div class="value" th:text="${resolvedIncidents}">0</div></div><div class="icon-circle"><i class="bi bi-check-circle"></i></div></div>
+    </div>
+
+    <div class="filter-bar">
+      <div>
+        <label th:text="#{incidents.filter.status.label}">Status</label>
+        <select id="statusFilterSelect" onchange="applyIncidentFilters()">
+          <option value="ALL" th:text="#{incidents.filter.status.all}">All Status</option>
+          <option value="PENDING" th:text="#{incidents.status.pending}">Pending</option>
+          <option value="IN_PROGRESS" th:text="#{incidents.status.inProgress}">In Progress</option>
+          <option value="RESOLVED" th:text="#{incidents.status.resolved}">Resolved</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h5 th:text="#{incidents.table.title}">All Incidents</h5>
+      <table class="incidents-table">
+        <thead>
+          <tr>
+            <th th:text="#{dashboard.table.id}">ID</th>
+            <th th:text="#{dashboard.table.location}">Location</th>
+            <th th:text="#{incidents.table.wasteType}">Waste Type</th>
+            <th th:text="#{dashboard.table.status}">Status</th>
+            <th th:text="#{dashboard.table.date}">Date</th>
+            <th th:text="#{incidents.table.aiConfidence}">AI Confidence</th>
+            <th th:text="#{incidents.table.assignedOfficer}">Assigned Officer</th>
+            <th th:text="#{incidents.table.actions}">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="incidentsTableBody">
+          <tr th:if="${#lists.isEmpty(incidents)}">
+            <td colspan="8" class="no-data" th:text="#{dashboard.table.noIncidents}">No incidents found in database</td>
+          </tr>
+          <tr class="incident-row" th:each="incident : ${incidents}"
+              th:attr="data-status=${incident.status}">
+            <td th:text="${'#INC' + incident.incidentId}"></td>
+            <td><div class="location-cell"><i class="bi bi-geo-alt-fill"></i><span th:text="${incident.location}"></span></div></td>
+            <td th:text="${incident.wasteType}"></td>
+            <td>
+              <!-- NOTE: incident.status is a raw DB enum value (PENDING/IN_PROGRESS/RESOLVED).
+                   Left untranslated per project rule: no established enum-translation
+                   mechanism exists yet, and this must not be invented here. -->
+              <span class="badge-status" th:text="${incident.status}"
+                    th:classappend="${incident.status == 'PENDING'} ? ' badge-pending' : (${incident.status == 'RESOLVED'} ? ' badge-resolved' : ' badge-progress')"></span>
+            </td>
+            <td th:text="${incident.date}"></td>
+            <td th:text="${incident.aiConfidence != null ? incident.aiConfidence + '%' : '—'}"></td>
+            <td th:text="${incident.assignedOfficer != null ? incident.assignedOfficer : #messages.msg('incidents.table.unassigned')}"></td>
+            <td>
+              <div class="action-btns">
+                <button class="act-btn view" th:onclick="'viewIncident(' + ${incident.incidentId} + ')'" th:title="#{common.view}" title="View"><i class="bi bi-eye"></i></button>
+                <form th:action="@{'/incidents/update-status/' + ${incident.incidentId}}" method="post" style="display:inline;">
+                  <select name="status" class="status-select" onchange="this.form.submit()">
+                    <option value="PENDING" th:selected="${incident.status == 'PENDING'}" th:text="#{incidents.status.pending}">Pending</option>
+                    <option value="IN_PROGRESS" th:selected="${incident.status == 'IN_PROGRESS'}" th:text="#{incidents.status.inProgress}">In Progress</option>
+                    <option value="RESOLVED" th:selected="${incident.status == 'RESOLVED'}" th:text="#{incidents.status.resolved}">Resolved</option>
+                  </select>
+                </form>
+                <form th:action="@{'/incidents/delete/' + ${incident.incidentId}}" method="post" style="display:inline;"
+                      th:attr="onsubmit=|return confirm('${#messages.msg('incidents.action.delete.confirm')}');|"
+                      onsubmit="return confirm('Delete this incident?')">
+                  <button type="submit" class="act-btn delete" th:title="#{common.delete}" title="Delete"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="viewIncidentModal">
+  <div class="modal-box"><div id="viewIncidentContent"></div></div>
+</div>
+
+<!-- Localized strings for the JS-generated view-incident modal below.
+     Reuses the exact dashboard.modal.* keys already defined for
+     dashboard.html's identical modal content — no new keys created here. -->
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const incidentModalI18n = {
+    incidentPrefix:   /*[[#{dashboard.modal.incidentPrefix}]]*/   'Incident #INC',
+    location:         /*[[#{dashboard.modal.location}]]*/         'Location:',
+    wasteType:        /*[[#{dashboard.modal.wasteType}]]*/        'Waste Type:',
+    status:           /*[[#{dashboard.modal.status}]]*/           'Status:',
+    date:             /*[[#{dashboard.modal.date}]]*/             'Date:',
+    aiConfidence:     /*[[#{dashboard.modal.aiConfidence}]]*/     'AI Confidence:',
+    assignedOfficer:  /*[[#{dashboard.modal.assignedOfficer}]]*/  'Assigned Officer:',
+    notAssigned:      /*[[#{dashboard.modal.notAssigned}]]*/      'Not assigned',
+    close:            /*[[#{dashboard.modal.close}]]*/            'Close',
+    loadError:        /*[[#{dashboard.modal.loadError}]]*/        'Unable to load incident details.'
+  };
+  /*]]>*/
+</script>
+
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.display = (sidebar.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  function applyIncidentFilters() {
+    const keyword = document.getElementById('incidentSearchInput').value.trim().toLowerCase();
+    const statusVal = document.getElementById('statusFilterSelect').value;
+    document.querySelectorAll('#incidentsTableBody tr.incident-row').forEach(function (row) {
+      const status = row.getAttribute('data-status') || '';
+      const text = (row.textContent || '').toLowerCase();
+      const statusMatch = statusVal === 'ALL' || status === statusVal;
+      const searchMatch = keyword === '' || text.includes(keyword);
+      row.style.display = (statusMatch && searchMatch) ? '' : 'none';
+    });
+  }
+
+  // Reuses the exact /incidents/details/{id} endpoint already expected
+  // by dashboard.html's identical viewIncident() function.
+  function viewIncident(id) {
+    fetch('/incidents/details/' + id)
+      .then(function (res) { if (!res.ok) throw new Error('not found'); return res.json(); })
+      .then(function (inc) {
+        const t = incidentModalI18n;
+        const html =
+          '<h3 style="margin-bottom:12px;color:#1a1f2e;">' + t.incidentPrefix + inc.incidentId + '</h3>' +
+          '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + t.location + '</strong> ' + (inc.location || '-') + '</p>' +
+          '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + t.wasteType + '</strong> ' + (inc.wasteType || '-') + '</p>' +
+          '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + t.status + '</strong> ' + (inc.status || '-') + '</p>' +
+          '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + t.date + '</strong> ' + (inc.date || '-') + ' ' + (inc.time || '') + '</p>' +
+          '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + t.aiConfidence + '</strong> ' + (inc.aiConfidence != null ? inc.aiConfidence + '%' : '-') + '</p>' +
+          '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + t.assignedOfficer + '</strong> ' + (inc.assignedOfficer || t.notAssigned) + '</p>' +
+          '<button onclick="document.getElementById(\'viewIncidentModal\').style.display=\'none\'" style="margin-top:14px;background:#28a745;color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:0.85rem;font-weight:600;cursor:pointer;">' + t.close + '</button>';
+        document.getElementById('viewIncidentContent').innerHTML = html;
+        document.getElementById('viewIncidentModal').style.display = 'flex';
+      })
+      .catch(function () { alert(incidentModalI18n.loadError); });
+  }
+</script>
+</body>
+</html>

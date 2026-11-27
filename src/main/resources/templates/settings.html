@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title th:text="#{settings.browserTitle}">Settings - CleanGuard AI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+ 
+/* SIDEBAR (main nav) */
+.sidebar { width: 230px; min-width: 230px; background: #1a1f2e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+.sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.brand-icon { width: 42px; height: 42px; background: #28a745; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.brand-text .title { font-size: 1rem; font-weight: 700; color: #fff; }
+.brand-text .subtitle { font-size: 0.65rem; color: #aab; }
+.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; border: 2px solid #28a745; flex-shrink: 0; }
+.user-info .name { font-size: 0.9rem; font-weight: 600; color: #fff; }
+.user-status { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #aab; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a745; }
+.sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 16px 6px; }
+.sidebar-nav { list-style: none; padding: 0 8px; }
+.sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #aab; text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+.sidebar-nav li a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.sidebar-nav li a i { font-size: 1rem; width: 18px; }
+.sidebar-promo { margin: 16px; background: linear-gradient(135deg,#1a3c2e,#0f5132); border-radius: 12px; padding: 16px; text-align: center; margin-top: auto; }
+.sidebar-promo p { font-size: 0.8rem; color: #cde; margin-bottom: 4px; }
+.sidebar-promo .promo-highlight { font-size: 1rem; font-weight: 700; color: #5bde8e; }
+ 
+/* MAIN */
+.main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { background: #fff; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; padding: 0 24px; height: 60px; gap: 16px; flex-shrink: 0; }
+.search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f4f6f9; border-radius: 8px; padding: 7px 14px; gap: 8px; }
+.search-bar input { border: none; background: transparent; outline: none; font-size: 0.88rem; color: #555; width: 100%; }
+.topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #f4f6f9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; color: #555; }
+.badge-dot { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+.badge-red { background: #e74c3c; } .badge-green { background: #28a745; }
+.topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.topbar-user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; }
+.topbar-user .uname { font-size: 0.88rem; font-weight: 600; color: #222; }
+.topbar-user .urole { font-size: 0.72rem; color: #888; }
+ 
+.page-content { flex: 1; overflow-y: auto; padding: 24px; }
+.page-header { margin-bottom: 20px; }
+.page-header h2 { font-size: 1.4rem; font-weight: 700; color: #1a1f2e; }
+.page-header p { font-size: 0.85rem; color: #888; }
+ 
+/* SETTINGS LAYOUT */
+.settings-layout { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
+ 
+/* SETTINGS NAV (tabs) */
+.settings-nav { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.settings-tab { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-radius: 10px; cursor: pointer; font-size: 0.86rem; font-weight: 600; color: #555; margin-bottom: 2px; transition: all 0.2s; position: relative; }
+.settings-tab i { font-size: 1.05rem; width: 20px; color: #999; transition: color 0.2s; }
+.settings-tab:hover { background: #f4f6f9; }
+.settings-tab.active { background: var(--accent-color); color: #fff; box-shadow: 0 4px 12px rgba(40,167,69,0.3); }
+.settings-tab.active i { color: #fff; }
+ 
+/* PANELS */
+.settings-panel { display: none; animation: fadeIn 0.35s ease; }
+.settings-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+ 
+.panel-card { background: #fff; border-radius: 14px; padding: 26px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); margin-bottom: 18px; }
+.panel-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+.panel-card-header h5 { font-size: 1.05rem; font-weight: 700; color: #1a1f2e; margin-bottom: 3px; }
+.panel-card-header p { font-size: 0.82rem; color: #888; }
+ 
+/* PROFILE PHOTO SECTION */
+.photo-upload-row { display: flex; align-items: center; gap: 20px; margin-bottom: 26px; padding-bottom: 26px; border-bottom: 1px solid #f0f0f0; }
+.photo-circle { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; border: 3px solid #e8f5e9; position: relative; flex-shrink: 0; }
+.photo-edit-badge { position: absolute; bottom: -2px; right: -2px; width: 26px; height: 26px; background: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; border: 2px solid #fff; cursor: pointer; }
+.photo-actions { display: flex; gap: 10px; }
+ 
+/* FORM GRID */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-grid.full { grid-template-columns: 1fr; }
+.fg-group { margin-bottom: 4px; }
+.fg-group label { display: block; font-size: 0.8rem; font-weight: 600; color: #444; margin-bottom: 7px; }
+.fg-group input, .fg-group select, .fg-group textarea {
+  width: 100%; padding: 10px 13px; border: 1.5px solid #e0e0e0; border-radius: 9px; font-size: 0.85rem; color: #333; outline: none; background: #fafafa; transition: all 0.2s; font-family: inherit;
+}
+.fg-group input:focus, .fg-group select:focus, .fg-group textarea:focus { border-color: var(--accent-color); background: #fff; box-shadow: 0 0 0 3px rgba(40,167,69,0.1); }
+.fg-hint { font-size: 0.72rem; color: #aaa; margin-top: 5px; }
+ 
+/* BUTTONS */
+.btn-g { background: var(--accent-color); color: #fff; border: none; border-radius: 9px; padding: 10px 22px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.2s; box-shadow: 0 4px 12px rgba(40,167,69,0.25); }
+.btn-g:hover { transform: translateY(-1px); filter: brightness(0.92); box-shadow: 0 6px 16px rgba(40,167,69,0.35); }
+.btn-outline { border: 1.5px solid #e0e0e0; color: #555; background: #fff; border-radius: 9px; padding: 10px 22px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-outline:hover { border-color: var(--accent-color); color: var(--accent-color); }
+.btn-danger-outline { border: 1.5px solid #f5c2c7; color: #dc3545; background: #fff; border-radius: 9px; padding: 9px 18px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-danger-outline:hover { background: #fce4ec; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #f0f0f0; }
+ 
+/* TOGGLE SWITCH ROWS */
+.toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #f5f5f5; }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info .t-title { font-size: 0.86rem; font-weight: 600; color: #222; display: flex; align-items: center; gap: 8px; }
+.toggle-info .t-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0; }
+.toggle-info .t-sub { font-size: 0.76rem; color: #aaa; margin-top: 3px; margin-left: 42px; }
+ 
+.switch { position: relative; width: 46px; height: 25px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider-round { position: absolute; cursor: pointer; inset: 0; background: #ddd; transition: 0.3s; border-radius: 30px; }
+.slider-round::before { content: ''; position: absolute; height: 19px; width: 19px; left: 3px; bottom: 3px; background: #fff; transition: 0.3s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+.switch input:checked + .slider-round { background: var(--accent-color); }
+.switch input:checked + .slider-round::before { transform: translateX(21px); }
+ 
+/* SECURITY CARDS */
+.security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sec-card { border: 1.5px solid #f0f0f0; border-radius: 12px; padding: 18px; transition: all 0.2s; }
+.sec-card:hover { border-color: #c8e6c9; }
+.sec-card-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.sec-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.sec-title { font-size: 0.86rem; font-weight: 700; color: #222; }
+.sec-desc { font-size: 0.76rem; color: #999; margin-top: 2px; }
+.sec-status { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+.sec-on { background: #d1e7dd; color: #0a3622; }
+.sec-off { background: #fce4ec; color: #b71c1c; }
+ 
+/* SESSIONS LIST */
+.session-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #f5f5f5; }
+.session-item:last-child { border-bottom: none; }
+.session-icon { width: 42px; height: 42px; border-radius: 10px; background: #f4f6f9; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #555; flex-shrink: 0; }
+.session-info { flex: 1; }
+.session-device { font-size: 0.84rem; font-weight: 600; color: #222; }
+.session-meta { font-size: 0.74rem; color: #aaa; margin-top: 2px; }
+.session-badge { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: #d1e7dd; color: #0a3622; }
+.session-revoke { background: #fce4ec; color: #e91e63; border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+ 
+/* APPEARANCE THEME CARDS */
+.theme-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+.theme-card { border: 2px solid #e0e0e0; border-radius: 12px; padding: 14px; cursor: pointer; transition: all 0.2s; text-align: center; }
+.theme-card.selected { border-color: var(--accent-color); background: #f0faf3; }
+.theme-preview { height: 60px; border-radius: 8px; margin-bottom: 10px; }
+.theme-preview.light { background: linear-gradient(135deg,#fff,#f4f6f9); border: 1px solid #e0e0e0; }
+.theme-preview.dark { background: linear-gradient(135deg,#1a1f2e,#0d1117); }
+.theme-preview.auto { background: linear-gradient(90deg,#fff 50%,#1a1f2e 50%); }
+.theme-name { font-size: 0.8rem; font-weight: 600; color: #333; }
+ 
+.color-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: all 0.2s; }
+.swatch.selected { border-color: #333; transform: scale(1.1); }
+ 
+/* INTEGRATIONS */
+.integration-item { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1.5px solid #f0f0f0; border-radius: 12px; margin-bottom: 12px; transition: all 0.2s; }
+.integration-item:hover { border-color: #c8e6c9; }
+.integration-logo { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+.integration-info { flex: 1; }
+.integration-name { font-size: 0.86rem; font-weight: 700; color: #222; }
+.integration-desc { font-size: 0.76rem; color: #999; margin-top: 2px; }
+.btn-connect { background: #28a745; color: #fff; border: none; border-radius: 8px; padding: 7px 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.btn-connect:disabled { background: #e0e0e0; color: #999; cursor: not-allowed; }
+.btn-connected { background: #e8f5e9; color: #28a745; border: 1.5px solid #28a745; border-radius: 8px; padding: 6px 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+ 
+/* AI MODEL SETTINGS */
+.slider-group { margin-bottom: 22px; }
+.slider-label-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.slider-label-row label { font-size: 0.84rem; font-weight: 600; color: #333; }
+.slider-value { font-size: 0.84rem; font-weight: 700; color: #28a745; background: #e8f5e9; padding: 2px 10px; border-radius: 8px; }
+.range-input { width: 100%; height: 6px; border-radius: 4px; background: #e0e0e0; outline: none; -webkit-appearance: none; }
+.range-input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-color); cursor: pointer; box-shadow: 0 2px 6px rgba(40,167,69,0.4); }
+ 
+.danger-zone { border: 1.5px solid #f5c2c7; background: #fff8f8; border-radius: 14px; padding: 22px; }
+.danger-zone h5 { font-size: 0.95rem; font-weight: 700; color: #dc3545; margin-bottom: 4px; }
+.danger-zone p { font-size: 0.8rem; color: #888; margin-bottom: 16px; }
+.danger-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid #f5d7d9; }
+.danger-row:first-of-type { border-top: none; }
+.danger-row .d-title { font-size: 0.84rem; font-weight: 600; color: #333; }
+.danger-row .d-sub { font-size: 0.74rem; color: #aaa; }
+
+.settings-tab.search-hidden { display: none; }
+</style>
+<!-- Shared appearance CSS (accent variable + dark-mode overrides for all pages) -->
+<th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>
+</head>
+<body>
+
+<!-- Shared appearance init script — applies saved theme/accent immediately
+     on load, before the rest of the page finishes parsing, avoiding a
+     flash of the wrong theme. Reuses ${theme}/${accentColor}, now supplied
+     on every page by GlobalAppearanceModelAdvice. -->
+<th:block th:replace="~{fragments/theme :: themeScript}"></th:block>
+ 
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div class="brand-text">
+      <div class="title">CleanGuard AI</div>
+      <div class="subtitle" th:text="#{app.subtitle}">AI Waste Monitoring System</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">👩</div>
+    <div class="user-info">
+      <div class="name" th:text="${userName}">Admin User</div>
+      <div class="user-status"><span class="status-dot"></span> <span th:text="#{sidebar.status.online}">Online</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section-label" th:text="#{sidebar.section.mainMenu}">Main Menu</div>
+  <ul class="sidebar-nav">
+    <li><a th:href="@{/dashboard}"><i class="bi bi-grid-1x2-fill"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li><a th:href="@{/monitoring}"><i class="bi bi-camera-video"></i> <span th:text="#{nav.monitoring}">Live Monitoring</span></a></li>
+    <li><a th:href="@{/incidents}"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{nav.incidents}">Incidents</span></a></li>
+    <li><a th:href="@{/analytics}"><i class="bi bi-bar-chart-line"></i> <span th:text="#{nav.analytics}">Analytics</span></a></li>
+    <li><a th:href="@{/reports}"><i class="bi bi-file-earmark-text"></i> <span th:text="#{nav.reports}">Reports</span></a></li>
+    <li><a th:href="@{/users}"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a></li>
+    <li><a th:href="@{/notifications}"><i class="bi bi-bell"></i> <span th:text="#{nav.notifications}">Notifications</span></a></li>
+    <li><a th:href="@{/profile}"><i class="bi bi-person"></i> <span th:text="#{nav.profile}">Profile</span></a></li>
+    <li><a th:href="@{/settings}" class="active"><i class="bi bi-gear"></i> <span th:text="#{nav.settings}">Settings</span></a></li>
+    <li><a th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> <span th:text="#{nav.logout}">Logout</span></a></li>
+  </ul>
+  <div class="sidebar-promo">
+    <div style="font-size:2rem;">🏙️</div>
+    <p th:text="#{sidebar.promo.title}">Make Our City</p>
+    <div class="promo-highlight" th:text="#{sidebar.promo.highlight}">Clean &amp; Green 🌿</div>
+  </div>
+</aside>
+ 
+<!-- MAIN -->
+<div class="main-wrapper">
+  <div class="topbar">
+    <i class="bi bi-list" style="font-size:1.3rem;color:#555;cursor:pointer;" onclick="toggleSidebar()"></i>
+    <div class="search-bar">
+      <i class="bi bi-search" style="color:#aaa;"></i>
+      <input type="text" id="settingsSearchInput" oninput="filterSettingsTabs()" th:placeholder="#{topbar.search.placeholder}" placeholder="Search settings...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-bell"></i><span class="badge-dot badge-red" th:text="${unreadNotificationCount}">5</span></div>
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-envelope"></i><span class="badge-dot badge-green" th:text="${unreadNotificationCount}">3</span></div>
+      <div class="topbar-user" onclick="window.location.href='/profile'">
+        <div class="av">👩</div>
+        <div><div class="uname" th:text="${userName}">Admin User</div><div class="urole" th:text="${userRole}">Administrator</div></div>
+        <i class="bi bi-chevron-down" style="font-size:0.75rem;color:#888;"></i>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="page-content">
+ 
+    <div class="page-header">
+      <h2 th:text="#{settings.title}">Settings</h2>
+      <p th:text="#{settings.subtitle}">Manage your account, preferences and system configuration.</p>
+    </div>
+
+    <div th:if="${success}" style="background:#d1e7dd;color:#0a3622;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.83rem;font-weight:600;" th:text="${success}"></div>
+    <div th:if="${error}" style="background:#fce4ec;color:#b71c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.83rem;font-weight:600;" th:text="${error}"></div>
+ 
+    <div class="settings-layout">
+ 
+      <!-- Settings Tabs -->
+      <div class="settings-nav" id="settingsTabList">
+        <div class="settings-tab active" onclick="showPanel('account', this)">
+          <i class="bi bi-person-circle"></i> <span th:text="#{settings.tab.account}">Account</span>
+        </div>
+        <div class="settings-tab" onclick="showPanel('notifications', this)">
+          <i class="bi bi-bell"></i> <span th:text="#{settings.tab.notifications}">Notifications</span>
+        </div>
+        <div class="settings-tab" onclick="showPanel('security', this)">
+          <i class="bi bi-shield-lock"></i> <span th:text="#{settings.tab.security}">Security</span>
+        </div>
+        <div class="settings-tab" onclick="showPanel('appearance', this)">
+          <i class="bi bi-palette"></i> <span th:text="#{settings.tab.appearance}">Appearance</span>
+        </div>
+        <div class="settings-tab" onclick="showPanel('ai', this)">
+          <i class="bi bi-cpu"></i> <span th:text="#{settings.tab.ai}">AI Model</span>
+        </div>
+        <div class="settings-tab" onclick="showPanel('integrations', this)">
+          <i class="bi bi-plug"></i> <span th:text="#{settings.tab.integrations}">Integrations</span>
+        </div>
+        <div class="settings-tab" onclick="showPanel('danger', this)">
+          <i class="bi bi-exclamation-octagon"></i> <span th:text="#{settings.tab.danger}">Danger Zone</span>
+        </div>
+      </div>
+ 
+      <!-- Panels -->
+      <div class="settings-content">
+ 
+        <!-- ===== ACCOUNT PANEL ===== -->
+        <div class="settings-panel active" id="panel-account">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h5 th:text="#{settings.profile.title}">Profile Information</h5>
+                <p th:text="#{settings.profile.subtitle}">Update your personal details and profile photo.</p>
+              </div>
+            </div>
+ 
+            <div class="photo-upload-row">
+              <div class="photo-circle">
+                👩
+                <div class="photo-edit-badge"><i class="bi bi-camera-fill"></i></div>
+              </div>
+              <div class="photo-actions">
+                <button class="btn-g"><i class="bi bi-upload"></i> <span th:text="#{settings.profile.uploadNew}">Upload New</span></button>
+                <button class="btn-outline" th:text="#{settings.profile.remove}">Remove</button>
+              </div>
+            </div>
+
+            <form th:action="@{/settings/update-profile}" method="post" autocomplete="off">
+              <div class="form-grid">
+                <div class="fg-group">
+                  <label th:text="#{settings.profile.label.fullName}">Full Name</label>
+                  <input type="text" name="fullName" th:value="${user.fullName}" required>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.profile.label.employeeId}">Employee ID</label>
+                  <input type="text" th:value="#{settings.profile.value.notAvailable}" value="Not available" disabled>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.profile.label.email}">Email Address</label>
+                  <input type="email" th:value="${user.email}" disabled>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.profile.label.phone}">Phone Number</label>
+                  <input type="text" th:value="${user.phoneNumber}" disabled>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.profile.label.role}">Role</label>
+                  <input type="text" th:value="${user.role}" disabled>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.profile.label.zone}">Assigned Zone</label>
+                  <input type="text" name="zone" th:value="${user.zone}" th:placeholder="#{settings.profile.placeholder.zone}" placeholder="e.g. Zone 4 - North District">
+                </div>
+              </div>
+              <div class="fg-hint" th:text="#{settings.profile.hint}">Email, Phone, and Role are managed from the Profile page.</div>
+
+              <div class="form-actions">
+                <button type="reset" class="btn-outline" th:text="#{common.cancel}">Cancel</button>
+                <button type="submit" class="btn-g"><i class="bi bi-check-lg"></i> <span th:text="#{common.saveChanges}">Save Changes</span></button>
+              </div>
+            </form>
+          </div>
+ 
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h5 th:text="#{settings.language}">Language &amp; Region</h5>
+                <p th:text="#{settings.language.subtitle}">Set your preferred language, timezone and date format.</p>
+              </div>
+            </div>
+            <form th:action="@{/settings/update}" method="post" id="languageForm" onsubmit="return false;">
+              <div class="form-grid">
+                <div class="fg-group">
+                  <label th:text="#{settings.language.label}">Language</label>
+                  <select name="language" onchange="changeLanguage(this)">
+                    <option value="English" th:selected="${language == 'English'}" th:text="#{settings.language.option.english}">English</option>
+                    <option value="Hindi" th:selected="${language == 'Hindi'}" th:text="#{settings.language.option.hindi}">Hindi</option>
+                    <option value="Marathi" th:selected="${language == 'Marathi'}" th:text="#{settings.language.option.marathi}">Marathi</option>
+                  </select>
+                  <div class="fg-hint" th:text="#{settings.language.hint}">Your selection updates the interface language for this session.</div>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.timezone.label}">Timezone</label>
+                  <select disabled><option selected>(GMT+5:30) India Standard Time</option></select>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.dateFormat.label}">Date Format</label>
+                  <select disabled><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option></select>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.timeFormat.label}">Time Format</label>
+                  <select disabled><option>12-hour</option><option>24-hour</option></select>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+ 
+        <!-- ===== NOTIFICATIONS PANEL ===== -->
+        <div class="settings-panel" id="panel-notifications">
+          <form th:action="@{/settings/update-notifications}" method="post">
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h5 th:text="#{settings.notif.prefs.title}">Notification Preferences</h5>
+                  <p th:text="#{settings.notif.prefs.subtitle}">Choose how and when you want to be notified.</p>
+                </div>
+              </div>
+ 
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="t-title"><span class="t-icon" style="background:#fce4ec;">🚨</span> <span th:text="#{settings.notif.critical.title}">Critical Incident Alerts</span></div>
+                  <div class="t-sub" th:text="#{settings.notif.critical.sub}">Get notified immediately for hazardous waste detections</div>
+                </div>
+                <label class="switch"><input type="checkbox" name="criticalAlerts" th:checked="${criticalAlerts}"><span class="slider-round"></span></label>
+              </div>
+ 
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="t-title"><span class="t-icon" style="background:#fff8e1;">⚠️</span> <span th:text="#{settings.notif.newIncident.title}">New Incident Detected</span></div>
+                  <div class="t-sub" th:text="#{settings.notif.newIncident.sub}">Notify when AI detects a new waste incident</div>
+                </div>
+                <label class="switch"><input type="checkbox" name="newIncident" th:checked="${newIncident}"><span class="slider-round"></span></label>
+              </div>
+ 
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="t-title"><span class="t-icon" style="background:#e3f2fd;">✅</span> <span th:text="#{settings.notif.resolved.title}">Incident Resolved</span></div>
+                  <div class="t-sub" th:text="#{settings.notif.resolved.sub}">Notify when an assigned incident is resolved</div>
+                </div>
+                <label class="switch"><input type="checkbox" name="incidentResolved" th:checked="${incidentResolved}"><span class="slider-round"></span></label>
+              </div>
+ 
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="t-title"><span class="t-icon" style="background:#f3e5f5;">📊</span> <span th:text="#{settings.notif.weekly.title}">Weekly Report Summary</span></div>
+                  <div class="t-sub" th:text="#{settings.notif.weekly.sub}">Receive a weekly analytics summary every Monday</div>
+                </div>
+                <label class="switch"><input type="checkbox" name="weeklyReport" th:checked="${weeklyReport}"><span class="slider-round"></span></label>
+              </div>
+ 
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="t-title"><span class="t-icon" style="background:#e8f5e9;">📹</span> <span th:text="#{settings.notif.cameraOffline.title}">Camera Offline Alerts</span></div>
+                  <div class="t-sub" th:text="#{settings.notif.cameraOffline.sub}">Notify when a monitoring camera goes offline</div>
+                </div>
+                <label class="switch"><input type="checkbox" name="cameraOffline" th:checked="${cameraOffline}"><span class="slider-round"></span></label>
+              </div>
+ 
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="t-title"><span class="t-icon" style="background:#fff3cd;">👥</span> <span th:text="#{settings.notif.userActivity.title}">User Activity Alerts</span></div>
+                  <div class="t-sub" th:text="#{settings.notif.userActivity.sub}">Notify on new user registrations and role changes</div>
+                </div>
+                <label class="switch"><input type="checkbox" name="userActivity" th:checked="${userActivity}"><span class="slider-round"></span></label>
+              </div>
+              <div class="fg-hint" th:text="#{settings.notif.sessionHint}">⚠️ Preferences are saved per session and reset after logout (session-based storage).</div>
+            </div>
+ 
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h5 th:text="#{settings.notif.delivery.title}">Delivery Channels</h5>
+                  <p th:text="#{settings.notif.delivery.subtitle}">Choose where notifications are sent.</p>
+                </div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="t-title"><span class="t-icon" style="background:#e3f2fd;">📧</span> <span th:text="#{settings.notif.email}">Email Notifications</span></div></div>
+                <label class="switch"><input type="checkbox" name="emailNotif" th:checked="${emailNotif}"><span class="slider-round"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="t-title"><span class="t-icon" style="background:#e8f5e9;">📱</span> <span th:text="#{settings.notif.sms}">SMS Notifications</span></div></div>
+                <label class="switch"><input type="checkbox" name="smsNotif" th:checked="${smsNotif}"><span class="slider-round"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="t-title"><span class="t-icon" style="background:#fff3cd;">🔔</span> <span th:text="#{settings.notif.push}">Push / In-App Notifications</span></div></div>
+                <label class="switch"><input type="checkbox" name="pushNotif" th:checked="${pushNotif}"><span class="slider-round"></span></label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-g"><i class="bi bi-check-lg"></i> <span th:text="#{settings.notif.savePreferences}">Save Preferences</span></button>
+              </div>
+            </div>
+          </form>
+        </div>
+ 
+        <!-- ===== SECURITY PANEL ===== -->
+        <div class="settings-panel" id="panel-security">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h5 th:text="#{settings.security.password.title}">Password &amp; Authentication</h5>
+                <p th:text="#{settings.security.password.subtitle}">Keep your account secure with a strong password.</p>
+              </div>
+            </div>
+            <form th:action="@{/settings/update-password}" method="post" autocomplete="off">
+              <div class="form-grid">
+                <div class="fg-group" style="grid-column:span 2;">
+                  <label th:text="#{settings.security.label.currentPassword}">Current Password</label>
+                  <input type="password" name="currentPassword" th:placeholder="#{settings.security.placeholder.currentPassword}" placeholder="Enter current password" autocomplete="current-password" required>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.security.label.newPassword}">New Password</label>
+                  <input type="password" name="newPassword" th:placeholder="#{settings.security.placeholder.newPassword}" placeholder="Enter new password" autocomplete="new-password" required>
+                </div>
+                <div class="fg-group">
+                  <label th:text="#{settings.security.label.confirmPassword}">Confirm New Password</label>
+                  <input type="password" name="confirmPassword" th:placeholder="#{settings.security.placeholder.confirmPassword}" placeholder="Re-enter new password" autocomplete="new-password" required>
+                </div>
+              </div>
+              <div class="fg-hint" th:text="#{settings.security.password.hint}">Password must be at least 8 characters.</div>
+              <div class="form-actions">
+                <button type="submit" class="btn-g"><i class="bi bi-key"></i> <span th:text="#{settings.security.updatePassword}">Update Password</span></button>
+              </div>
+            </form>
+          </div>
+ 
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h5 th:text="#{settings.security.options.title}">Security Options</h5>
+                <p th:text="#{settings.security.options.subtitle}">Add extra layers of protection to your account.</p>
+              </div>
+            </div>
+            <div class="security-grid">
+              <div class="sec-card">
+                <div class="sec-card-top">
+                  <div class="sec-icon" style="background:#e8f5e9;">🔐</div>
+                  <div>
+                    <div class="sec-title" th:text="#{settings.security.twoFactor.title}">Two-Factor Authentication</div>
+                    <div class="sec-desc" th:text="#{settings.security.twoFactor.desc}">Secure login with OTP verification</div>
+                  </div>
+                </div>
+                <span th:if="${user.twoFactorEnabled}" class="sec-status sec-on"><i class="bi bi-check-circle-fill"></i> <span th:text="#{settings.security.status.enabled}">Enabled</span></span>
+                <span th:unless="${user.twoFactorEnabled}" class="sec-status sec-off"><i class="bi bi-x-circle-fill"></i> <span th:text="#{settings.security.status.disabled}">Disabled</span></span>
+              </div>
+              <div class="sec-card">
+                <div class="sec-card-top">
+                  <div class="sec-icon" style="background:#fce4ec;">📍</div>
+                  <div>
+                    <div class="sec-title" th:text="#{settings.security.loginAlerts.title}">Login Location Alerts</div>
+                    <div class="sec-desc" th:text="#{settings.security.loginAlerts.desc}">Notify on login from new locations</div>
+                  </div>
+                </div>
+                <span class="sec-status sec-off"><i class="bi bi-x-circle-fill"></i> <span th:text="#{settings.security.status.disabled}">Disabled</span></span>
+              </div>
+              <div class="sec-card">
+                <div class="sec-card-top">
+                  <div class="sec-icon" style="background:#e3f2fd;">🔑</div>
+                  <div>
+                    <div class="sec-title" th:text="#{settings.security.biometric.title}">Biometric Login</div>
+                    <div class="sec-desc" th:text="#{settings.security.biometric.desc}">Use fingerprint or face ID on mobile</div>
+                  </div>
+                </div>
+                <span class="sec-status sec-on"><i class="bi bi-check-circle-fill"></i> <span th:text="#{settings.security.status.enabled}">Enabled</span></span>
+              </div>
+              <div class="sec-card">
+                <div class="sec-card-top">
+                  <div class="sec-icon" style="background:#fff8e1;">⏱️</div>
+                  <div>
+                    <div class="sec-title" th:text="#{settings.security.timeout.title}">Auto Session Timeout</div>
+                    <div class="sec-desc" th:text="#{settings.security.timeout.desc}">Logout after 30 mins of inactivity</div>
+                  </div>
+                </div>
+                <span class="sec-status sec-on"><i class="bi bi-check-circle-fill"></i> <span th:text="#{settings.security.status.enabled}">Enabled</span></span>
+              </div>
+            </div>
+          </div>
+ 
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h5 th:text="#{settings.security.sessions.title}">Active Sessions</h5>
+                <p th:text="#{settings.security.sessions.subtitle}">Devices currently signed in to your account.</p>
+              </div>
+              <button class="btn-danger-outline" th:text="#{settings.security.sessions.revokeAll}">Revoke All</button>
+            </div>
+ 
+            <div class="session-item">
+              <div class="session-icon"><i class="bi bi-laptop"></i></div>
+              <div class="session-info">
+                <div class="session-device">Chrome on Windows — Indore, India</div>
+                <div class="session-meta">Current session • Active now</div>
+              </div>
+              <span class="session-badge" th:text="#{settings.security.sessions.thisDevice}">This Device</span>
+            </div>
+ 
+            <div class="session-item">
+              <div class="session-icon"><i class="bi bi-phone"></i></div>
+              <div class="session-info">
+                <div class="session-device">CleanGuard App on Android</div>
+                <div class="session-meta">Indore, India • 2 hours ago</div>
+              </div>
+              <button class="session-revoke" th:text="#{settings.security.sessions.revoke}">Revoke</button>
+            </div>
+ 
+            <div class="session-item">
+              <div class="session-icon"><i class="bi bi-laptop"></i></div>
+              <div class="session-info">
+                <div class="session-device">Safari on MacOS</div>
+                <div class="session-meta">Bhopal, India • 3 days ago</div>
+              </div>
+              <button class="session-revoke" th:text="#{settings.security.sessions.revoke}">Revoke</button>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- ===== APPEARANCE PANEL ===== -->
+        <div class="settings-panel" id="panel-appearance">
+          <form th:action="@{/settings/update}" method="post" id="appearanceForm" onsubmit="return false;">
+            <input type="hidden" name="theme" id="themeInput" th:value="${theme}">
+            <input type="hidden" name="accentColor" id="accentColorInput" th:value="${accentColor}">
+
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h5 th:text="#{settings.appearance.theme.title}">Theme</h5>
+                  <p th:text="#{settings.appearance.theme.subtitle}">Choose how CleanGuard AI looks on your device.</p>
+                </div>
+              </div>
+              <div class="theme-grid">
+                <div class="theme-card" th:classappend="${theme == 'light'} ? 'selected' : ''" onclick="selectTheme(this, 'light')">
+                  <div class="theme-preview light"></div>
+                  <div class="theme-name">☀️ <span th:text="#{settings.appearance.theme.light}">Light</span></div>
+                </div>
+                <div class="theme-card" th:classappend="${theme == 'dark'} ? 'selected' : ''" onclick="selectTheme(this, 'dark')">
+                  <div class="theme-preview dark"></div>
+                  <div class="theme-name">🌙 <span th:text="#{settings.appearance.theme.dark}">Dark</span></div>
+                </div>
+                <div class="theme-card" th:classappend="${theme == 'auto'} ? 'selected' : ''" onclick="selectTheme(this, 'auto')">
+                  <div class="theme-preview auto"></div>
+                  <div class="theme-name">🌗 <span th:text="#{settings.appearance.theme.system}">System</span></div>
+                </div>
+              </div>
+ 
+              <div class="panel-card-header" style="margin-top:6px;">
+                <div>
+                  <h5 th:text="#{settings.appearance.accent.title}">Accent Color</h5>
+                  <p th:text="#{settings.appearance.accent.subtitle}">Pick a primary color for buttons and highlights.</p>
+                </div>
+              </div>
+              <div class="color-swatches">
+                <div class="swatch" th:classappend="${accentColor == '#28a745'} ? 'selected' : ''" style="background:#28a745;" onclick="selectSwatch(this, '#28a745')"></div>
+                <div class="swatch" th:classappend="${accentColor == '#3498db'} ? 'selected' : ''" style="background:#3498db;" onclick="selectSwatch(this, '#3498db')"></div>
+                <div class="swatch" th:classappend="${accentColor == '#9b59b6'} ? 'selected' : ''" style="background:#9b59b6;" onclick="selectSwatch(this, '#9b59b6')"></div>
+                <div class="swatch" th:classappend="${accentColor == '#e67e22'} ? 'selected' : ''" style="background:#e67e22;" onclick="selectSwatch(this, '#e67e22')"></div>
+                <div class="swatch" th:classappend="${accentColor == '#e74c3c'} ? 'selected' : ''" style="background:#e74c3c;" onclick="selectSwatch(this, '#e74c3c')"></div>
+                <div class="swatch" th:classappend="${accentColor == '#1a1f2e'} ? 'selected' : ''" style="background:#1a1f2e;" onclick="selectSwatch(this, '#1a1f2e')"></div>
+              </div>
+              <div class="fg-hint" th:text="#{settings.appearance.hint}">⚠️ Preferences are saved per session and reset after logout (session-based storage).</div>
+            </div>
+          </form>
+ 
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h5 th:text="#{settings.appearance.layout.title}">Dashboard Layout</h5>
+                <p th:text="#{settings.appearance.layout.subtitle}">Customize how information is displayed.</p>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="t-title" th:text="#{settings.appearance.compactSidebar.title}">Compact Sidebar</div><div class="t-sub" th:text="#{settings.appearance.compactSidebar.sub}">Show icons only to save space</div></div>
+              <label class="switch"><input type="checkbox"><span class="slider-round"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="t-title" th:text="#{settings.appearance.animatedCharts.title}">Animated Charts</div><div class="t-sub" th:text="#{settings.appearance.animatedCharts.sub}">Enable smooth chart transitions</div></div>
+              <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="t-title" th:text="#{settings.appearance.mapPreviews.title}">Show Map Previews</div><div class="t-sub" th:text="#{settings.appearance.mapPreviews.sub}">Display location maps in incident cards</div></div>
+              <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- ===== AI MODEL PANEL ===== -->
+        <div class="settings-panel" id="panel-ai">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h5 th:text="#{settings.ai.title}">AI Detection Settings</h5>
+                <p th:text="#{settings.ai.subtitle}">Fine-tune the waste detection model behavior.</p>
+              </div>
+            </div>
+
+            <div class="fg-hint" style="margin-bottom:18px;" th:text="#{settings.ai.notAvailable}">⚠️ Future Integration / Backend Not Available — these controls are not yet connected to a live AI/YOLO detection service.</div>
+ 
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label th:text="#{settings.ai.threshold.label}">Detection Confidence Threshold</label>
+                <span class="slider-value">75%</span>
+              </div>
+              <input type="range" class="range-input" min="0" max="100" value="75">
+              <div class="fg-hint" th:text="#{settings.ai.threshold.hint}">Only flag detections above this AI confidence level.</div>
+            </div>
+ 
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label th:text="#{settings.ai.sensitivity.label}">Alert Sensitivity</label>
+                <span class="slider-value">High</span>
+              </div>
+              <input type="range" class="range-input" min="0" max="100" value="80">
+              <div class="fg-hint" th:text="#{settings.ai.sensitivity.hint}">Higher sensitivity triggers more alerts, including borderline cases.</div>
+            </div>
+ 
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label th:text="#{settings.ai.fps.label}">Frame Sampling Rate</label>
+                <span class="slider-value">30 FPS</span>
+              </div>
+              <input type="range" class="range-input" min="1" max="60" value="30">
+              <div class="fg-hint" th:text="#{settings.ai.fps.hint}">Higher FPS improves accuracy but increases processing load.</div>
+            </div>
+ 
+            <div class="form-grid" style="margin-top:10px;">
+              <div class="fg-group">
+                <label th:text="#{settings.ai.modelVersion.label}">AI Model Version</label>
+                <select>
+                  <option selected>CleanGuard Vision v3.2 (Latest)</option>
+                  <option>CleanGuard Vision v3.1</option>
+                  <option>CleanGuard Vision v2.8</option>
+                </select>
+              </div>
+              <div class="fg-group">
+                <label th:text="#{settings.ai.categories.label}">Detection Categories</label>
+                <select>
+                  <option selected th:text="#{settings.ai.categories.all}">All Categories</option>
+                  <option th:text="#{settings.ai.categories.plastic}">Plastic &amp; Garbage Only</option>
+                  <option th:text="#{settings.ai.categories.hazardous}">Hazardous Only</option>
+                </select>
+              </div>
+            </div>
+ 
+            <div class="form-actions">
+              <button class="btn-outline" th:text="#{settings.ai.resetDefault}">Reset to Default</button>
+              <button class="btn-g"><i class="bi bi-cpu"></i> <span th:text="#{settings.ai.applySettings}">Apply Settings</span></button>
+            </div>
+          </div>
+ 
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div><h5 th:text="#{settings.ai.autoResponse.title}">Auto-Response Rules</h5><p th:text="#{settings.ai.autoResponse.subtitle}">Automate actions when incidents are detected.</p></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="t-title" th:text="#{settings.ai.autoAssign.title}">Auto-assign Nearest Officer</div><div class="t-sub" th:text="#{settings.ai.autoAssign.sub}">Automatically assign incidents to the closest available officer</div></div>
+              <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="t-title" th:text="#{settings.ai.autoEscalate.title}">Auto-escalate Critical Incidents</div><div class="t-sub" th:text="#{settings.ai.autoEscalate.sub}">Escalate to senior officer if unresolved in 30 mins</div></div>
+              <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="t-title" th:text="#{settings.ai.autoSnapshot.title}">Auto-capture Snapshot</div><div class="t-sub" th:text="#{settings.ai.autoSnapshot.sub}">Save image evidence automatically on detection</div></div>
+              <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- ===== INTEGRATIONS PANEL ===== -->
+        <div class="settings-panel" id="panel-integrations">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div><h5 th:text="#{settings.integrations.title}">Connected Services</h5><p th:text="#{settings.integrations.subtitle}">Manage third-party integrations and connected apps.</p></div>
+            </div>
+
+            <div class="fg-hint" style="margin-bottom:14px;" th:text="#{settings.integrations.notAvailable}">⚠️ Future Integration / Backend Not Available — no real credentials or configuration exist yet for the services below.</div>
+ 
+            <div class="integration-item">
+              <div class="integration-logo" style="background:#e3f2fd;">🗺️</div>
+              <div class="integration-info">
+                <div class="integration-name" th:text="#{settings.integrations.googleMaps.name}">Google Maps</div>
+                <div class="integration-desc" th:text="#{settings.integrations.googleMaps.desc}">Location tracking and zone mapping</div>
+              </div>
+              <button class="btn-connect" th:text="#{settings.integrations.connect}">Connect</button>
+            </div>
+ 
+            <div class="integration-item">
+              <div class="integration-logo" style="background:#e8f5e9;">💬</div>
+              <div class="integration-info">
+                <div class="integration-name" th:text="#{settings.integrations.whatsapp.name}">WhatsApp Business API</div>
+                <div class="integration-desc" th:text="#{settings.integrations.whatsapp.desc}">Send incident alerts via WhatsApp</div>
+              </div>
+              <button class="btn-connect" th:text="#{settings.integrations.connect}">Connect</button>
+            </div>
+ 
+            <div class="integration-item">
+              <div class="integration-logo" style="background:#fff3cd;">📧</div>
+              <div class="integration-info">
+                <div class="integration-name" th:text="#{settings.integrations.sendgrid.name}">SendGrid Email</div>
+                <div class="integration-desc" th:text="#{settings.integrations.sendgrid.desc}">Email delivery for reports and alerts</div>
+              </div>
+              <button class="btn-connect" th:text="#{settings.integrations.connect}">Connect</button>
+            </div>
+ 
+            <div class="integration-item">
+              <div class="integration-logo" style="background:#f3e5f5;">🏛️</div>
+              <div class="integration-info">
+                <div class="integration-name" th:text="#{settings.integrations.municipal.name}">Municipal Corporation Portal</div>
+                <div class="integration-desc" th:text="#{settings.integrations.municipal.desc}">Sync incidents with government records</div>
+              </div>
+              <button class="btn-connect" th:text="#{settings.integrations.connect}">Connect</button>
+            </div>
+ 
+            <div class="integration-item">
+              <div class="integration-logo" style="background:#fce4ec;">☁️</div>
+              <div class="integration-info">
+                <div class="integration-name" th:text="#{settings.integrations.cloudStorage.name}">Cloud Storage (AWS S3)</div>
+                <div class="integration-desc" th:text="#{settings.integrations.cloudStorage.desc}">Backup detection images and reports</div>
+              </div>
+              <button class="btn-connect" th:text="#{settings.integrations.connect}">Connect</button>
+            </div>
+ 
+            <div class="integration-item">
+              <div class="integration-logo" style="background:#e3f2fd;">🔗</div>
+              <div class="integration-info">
+                <div class="integration-name" th:text="#{settings.integrations.restApi.name}">REST API Access</div>
+                <div class="integration-desc" th:text="#{settings.integrations.restApi.desc}">Generate API keys for custom integrations</div>
+              </div>
+              <button class="btn-connect" disabled th:title="#{settings.integrations.generateKey.title}" title="Not available — API key generation is not yet implemented" th:text="#{settings.integrations.generateKey}">Generate Key</button>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- ===== DANGER ZONE PANEL ===== -->
+        <div class="settings-panel" id="panel-danger">
+          <div class="danger-zone">
+            <h5><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="#{settings.danger.title}">Danger Zone</span></h5>
+            <p th:text="#{settings.danger.subtitle}">These actions are irreversible. Please proceed with caution.</p>
+ 
+            <div class="danger-row">
+              <div>
+                <div class="d-title" th:text="#{settings.danger.deactivate.title}">Deactivate Account</div>
+                <div class="d-sub" th:text="#{settings.danger.deactivate.sub}">Temporarily disable your access to CleanGuard AI</div>
+              </div>
+              <form th:action="@{/settings/deactivate}" method="post"
+                    th:attr="onsubmit=|return confirm('${#messages.msg('settings.danger.deactivate.confirm')}');|">
+                <button type="submit" class="btn-danger-outline" th:text="#{settings.danger.deactivate.button}">Deactivate</button>
+              </form>
+            </div>
+ 
+            <div class="danger-row">
+              <div>
+                <div class="d-title" th:text="#{settings.danger.clearLogs.title}">Clear All Activity Logs</div>
+                <div class="d-sub" th:text="#{settings.danger.clearLogs.sub}">Permanently remove your activity history</div>
+              </div>
+              <form th:action="@{/settings/clear-logs}" method="post"
+                    th:attr="onsubmit=|return confirm('${#messages.msg('settings.danger.clearLogs.confirm')}');|">
+                <button type="submit" class="btn-danger-outline" th:text="#{settings.danger.clearLogs.button}">Clear Logs</button>
+              </form>
+            </div>
+ 
+            <div class="danger-row">
+              <div>
+                <div class="d-title" th:text="#{settings.danger.deleteAccount.title}">Delete Account</div>
+                <div class="d-sub" th:text="#{settings.danger.deleteAccount.sub}">Permanently delete your account and all associated data</div>
+              </div>
+              <form th:action="@{/settings/delete-account}" method="post"
+                    th:attr="onsubmit=|return confirm('${#messages.msg('settings.danger.deleteAccount.confirm')}');|">
+                <button type="submit" class="btn-danger-outline" style="background:#f5c2c7;color:#fff;border-color:#f5c2c7;" th:text="#{settings.danger.deleteAccount.button}">Delete Account</button>
+              </form>
+            </div>
+          </div>
+        </div>
+ 
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.display = (sidebar.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  function showPanel(name, el) {
+    document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  function filterSettingsTabs() {
+    const keyword = (document.getElementById('settingsSearchInput').value || '').trim().toLowerCase();
+    const tabs = document.querySelectorAll('#settingsTabList .settings-tab');
+    tabs.forEach(function (tab) {
+      const text = (tab.textContent || '').trim().toLowerCase();
+      const match = keyword === '' || text.includes(keyword);
+      tab.classList.toggle('search-hidden', !match);
+    });
+  }
+
+  // FIX (Language persistence bug, kept from the previous fix): this fetch
+  // has `keepalive: true` so the save survives an immediate page
+  // refresh/navigation — see prior audit. Unrelated to localization.
+  function saveSettingAsync(params) {
+    const body = new URLSearchParams(params);
+    fetch('/settings/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      credentials: 'same-origin',
+      keepalive: true,
+      body: body.toString()
+    }).catch(function () {
+      // Silent — a transient network failure here shouldn't interrupt the
+      // user's current view; the value will simply not persist server-side
+      // until they try again or their session state naturally refreshes.
+    });
+  }
+
+  // Applies the theme instantly. Delegates to the shared fragment's helper
+  // (window.CleanGuardTheme) so the dark/light/auto resolution logic lives
+  // in exactly one place, shared with every other page. Falls back to the
+  // old local logic only if the shared script somehow failed to load.
+  function applyTheme(themeValue) {
+    if (window.CleanGuardTheme) {
+      window.CleanGuardTheme.setTheme(themeValue);
+      document.body.classList.toggle('theme-dark', window.CleanGuardTheme.resolveIsDark(themeValue));
+      return;
+    }
+    if (themeValue === 'dark') {
+      document.body.classList.add('theme-dark');
+    } else if (themeValue === 'light') {
+      document.body.classList.remove('theme-dark');
+    } else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.classList.toggle('theme-dark', !!prefersDark);
+    }
+  }
+
+  // Applies the accent color instantly, again delegating to the shared
+  // fragment helper where available.
+  function applyAccentColor(color) {
+    if (window.CleanGuardTheme) {
+      window.CleanGuardTheme.setAccent(color);
+      return;
+    }
+    document.documentElement.style.setProperty('--accent-color', color);
+  }
+
+  // Unchanged: reads .value from the <option> (now an explicit value="..."
+  // attribute — see the Language <select> above) so the submitted value
+  // stays "English"/"Hindi"/"Marathi" regardless of the *displayed*,
+  // localized option text.
+  function changeLanguage(selectEl) {
+    saveSettingAsync({ language: selectEl.value });
+  }
+
+  function selectTheme(el, value) {
+    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('themeInput').value = value;
+    applyTheme(value);
+    saveSettingAsync({ theme: value });
+  }
+
+  function selectSwatch(el, value) {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('accentColorInput').value = value;
+    applyAccentColor(value);
+    saveSettingAsync({ accentColor: value });
+  }
+
+  // Note: the live "System mode follows OS" listener now lives in the
+  // shared fragment script (fragments/theme.html) and runs on every page,
+  // not just this one — no page-local matchMedia listener needed here
+  // anymore.
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const themeInput = document.getElementById('themeInput');
+    const accentInput = document.getElementById('accentColorInput');
+    if (themeInput) applyTheme(themeInput.value);
+    if (accentInput) applyAccentColor(accentInput.value);
+  });
+
+  document.querySelectorAll('.range-input').forEach(input => {
+    input.addEventListener('input', function() {
+      const row = this.closest('.slider-group').querySelector('.slider-value');
+      if (this.max == 100 && this.parentElement.querySelector('label').textContent.includes('Threshold')) {
+        row.textContent = this.value + '%';
+      } else if (this.max == 60) {
+        row.textContent = this.value + ' FPS';
+      } else {
+        const val = this.value;
+        row.textContent = val > 70 ? 'High' : val > 40 ? 'Medium' : 'Low';
+      }
+    });
+  });
+</script>
+</body>
+</html>

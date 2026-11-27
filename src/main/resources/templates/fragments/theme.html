@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Theme fragment (not rendered directly)</title></head>
+<body>
+
+<!--
+  Shared Appearance (Theme + Accent Color) fragment.
+  Included by every page via:
+    <th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>   (inside <head>)
+    <th:block th:replace="~{fragments/theme :: themeScript}"></th:block> (first line inside <body>)
+
+  Relies on the SAME session-backed model attributes SettingsController
+  already populates for the Settings page: ${theme} ('light'|'dark'|'auto')
+  and ${accentColor} (hex string). GlobalAppearanceModelAdvice supplies
+  these on every request, so no controller other than SettingsController
+  needs to change.
+
+  Now included on: Settings, Dashboard, Notifications, Incidents,
+  Analytics, Reports, Users, Profile.
+
+  If you add this fragment to a new page and it uses card/container class
+  names not listed below, add the missing selectors here rather than
+  creating a second dark-mode block on that page.
+-->
+
+<th:block th:fragment="themeStyle">
+<style>
+  /* Accent color variable — default matches the original hardcoded green
+     exactly, so nothing changes visually until a user picks another color. */
+  :root { --accent-color: #28a745; }
+
+  /* ===== Common accent usage (applies in both Light and Dark) =====
+     Identical selector/rule previously duplicated in every page's own
+     <style> block — centralized here as the single source. If a page's
+     local <style> still has ".sidebar-nav li a.active { background:
+     #28a745; ... }", remove it; this rule replaces it everywhere. */
+  .sidebar-nav li a.active { background: var(--accent-color); color: #fff; }
+
+  /* ===== Structural elements shared by every page ===== */
+  body.theme-dark { background: #12151c; }
+  body.theme-dark .topbar { background: #1b1f2b; border-bottom-color: #2a2f3d; }
+  body.theme-dark .search-bar { background: #12151c; }
+  body.theme-dark .search-bar input { color: #e6e6e6; }
+  body.theme-dark .icon-btn { background: #12151c; color: #cfd3dc; }
+  body.theme-dark .page-header h2 { color: #f1f1f1; }
+  body.theme-dark .page-header p { color: #9aa0ab; }
+
+  /* Topbar user name/role — two different class patterns exist across the
+     pages seen so far (settings/notifications use .uname/.urole; dashboard
+     uses .user-text .name/.role). Both covered. */
+  body.theme-dark .topbar-user .uname,
+  body.theme-dark .topbar-user .user-text .name { color: #e6e6e6; }
+  body.theme-dark .topbar-user .urole,
+  body.theme-dark .topbar-user .user-text .role { color: #9aa0ab; }
+
+  /* ===== Shared across multiple pages (identical class names reused) ===== */
+  body.theme-dark .form-actions { border-top-color: #2a2f3d; }
+  body.theme-dark .btn-outline-g { background: #12151c; }
+  body.theme-dark .modal-overlay .modal-box { background: #1b1f2b; color: #e6e6e6; }
+  body.theme-dark .fg label { color: #cfd3dc; }
+  body.theme-dark .fg input,
+  body.theme-dark .fg select,
+  body.theme-dark .fg textarea { background: #12151c; border-color: #2a2f3d; color: #e6e6e6; }
+  body.theme-dark .pg-btn,
+  body.theme-dark .btn-cancel { background: #12151c; border-color: #2a2f3d; color: #c7cbd3; }
+
+  /* ===== Settings page ===== */
+  body.theme-dark .settings-nav,
+  body.theme-dark .panel-card,
+  body.theme-dark .sec-card,
+  body.theme-dark .danger-zone { background: #1b1f2b; border-color: #2a2f3d; color: #e6e6e6; }
+  body.theme-dark .panel-card-header h5,
+  body.theme-dark .sec-title,
+  body.theme-dark .d-title,
+  body.theme-dark .fg-group label,
+  body.theme-dark .toggle-info .t-title,
+  body.theme-dark .integration-name { color: #f1f1f1; }
+  body.theme-dark .panel-card-header p,
+  body.theme-dark .fg-hint,
+  body.theme-dark .sec-desc,
+  body.theme-dark .d-sub,
+  body.theme-dark .session-meta,
+  body.theme-dark .integration-desc,
+  body.theme-dark .toggle-info .t-sub { color: #9aa0ab; }
+  body.theme-dark .fg-group input,
+  body.theme-dark .fg-group select,
+  body.theme-dark .fg-group textarea { background: #12151c; border-color: #2a2f3d; color: #e6e6e6; }
+  body.theme-dark .settings-tab { color: #c7cbd3; }
+  body.theme-dark .settings-tab:hover { background: #12151c; }
+  body.theme-dark .btn-outline { background: #12151c; border-color: #2a2f3d; color: #c7cbd3; }
+  body.theme-dark .theme-card { border-color: #2a2f3d; }
+  body.theme-dark .theme-card.selected { background: #16321f; }
+  body.theme-dark .integration-item,
+  body.theme-dark .session-item,
+  body.theme-dark .toggle-row,
+  body.theme-dark .summary-row,
+  body.theme-dark .pref-row { border-color: #2a2f3d; }
+
+  /* ===== Dashboard page ===== */
+  body.theme-dark .chart-card,
+  body.theme-dark .table-card,
+  body.theme-dark .ai-preview-card { background: #1b1f2b; box-shadow: none; border: 1px solid #2a2f3d; color: #e6e6e6; }
+  body.theme-dark .chart-card h5,
+  body.theme-dark .table-card h5,
+  body.theme-dark .ai-preview-card h5 { color: #f1f1f1; }
+  body.theme-dark .incidents-table th { color: #9aa0ab; border-bottom-color: #2a2f3d; }
+  body.theme-dark .incidents-table td { color: #e6e6e6; border-bottom-color: #2a2f3d; }
+  body.theme-dark .no-data { color: #6b7280; }
+  body.theme-dark .legend-list li { color: #cfd3dc; }
+  body.theme-dark .legend-list li .legend-pct { color: #f1f1f1; }
+  body.theme-dark .ai-meta { color: #cfd3dc; }
+
+  /* ===== Notifications page ===== */
+  body.theme-dark .filter-bar,
+  body.theme-dark .notif-list-card,
+  body.theme-dark .summary-card,
+  body.theme-dark .pref-card { background: #1b1f2b; box-shadow: none; border: 1px solid #2a2f3d; color: #e6e6e6; }
+  body.theme-dark .tab-btn { background: #12151c; border-color: #2a2f3d; color: #c7cbd3; }
+  body.theme-dark .notif-day-label { color: #6b7280; }
+  body.theme-dark .notif-item:hover { background: #12151c; }
+  body.theme-dark .notif-item.unread { background: #16321f; }
+  body.theme-dark .notif-item.unread:hover { background: #1b3a24; }
+  body.theme-dark .notif-title { color: #f1f1f1; }
+  body.theme-dark .notif-desc { color: #9aa0ab; }
+  body.theme-dark .notif-time { color: #6b7280; }
+  body.theme-dark .notif-divider { background: #2a2f3d; }
+  body.theme-dark .summary-card h6,
+  body.theme-dark .pref-card h6 { color: #f1f1f1; }
+  body.theme-dark .summary-row,
+  body.theme-dark .pref-row { border-bottom-color: #2a2f3d; }
+  body.theme-dark .pref-row .p-title { color: #e6e6e6; }
+  body.theme-dark .pref-sub { color: #6b7280; }
+  body.theme-dark .empty-state { color: #6b7280; }
+
+  /* ===== Incidents page ===== */
+  body.theme-dark .filter-bar select,
+  body.theme-dark .filter-bar input[type="date"],
+  body.theme-dark .status-select { background: #12151c; border-color: #2a2f3d; color: #e6e6e6; }
+
+  /* ===== Analytics page ===== */
+  body.theme-dark .zone-table th { color: #9aa0ab; border-bottom-color: #2a2f3d; }
+  body.theme-dark .zone-table td { color: #e6e6e6; border-bottom-color: #2a2f3d; }
+  body.theme-dark .progress-bar-wrap { background: #2a2f3d; }
+
+  /* ===== Reports page ===== */
+  body.theme-dark .reports-table th { color: #9aa0ab; border-bottom-color: #2a2f3d; }
+  body.theme-dark .reports-table td { color: #e6e6e6; border-bottom-color: #2a2f3d; }
+
+  /* ===== Users page ===== */
+  body.theme-dark .add-user-card { background: #1b1f2b; box-shadow: none; border: 1px solid #2a2f3d; }
+  body.theme-dark .users-table th { color: #9aa0ab; border-bottom-color: #2a2f3d; }
+  body.theme-dark .users-table td { color: #e6e6e6; border-bottom-color: #2a2f3d; }
+
+  /* ===== Profile page ===== */
+  body.theme-dark .info-card,
+  body.theme-dark .snap-card,
+  body.theme-dark .card,
+  body.theme-dark .tabs-row { background: #1b1f2b; box-shadow: none; border: 1px solid #2a2f3d; color: #e6e6e6; }
+  body.theme-dark .info-card h6,
+  body.theme-dark .snap-card h6,
+  body.theme-dark .card-head h5 { color: #f1f1f1; }
+  body.theme-dark .card-head p,
+  body.theme-dark .snap-card .snap-sub { color: #9aa0ab; }
+  body.theme-dark .info-row { border-bottom-color: #2a2f3d; }
+  body.theme-dark .info-row .lbl { color: #6b7280; }
+  body.theme-dark .info-row .val { color: #e6e6e6; }
+  body.theme-dark .ptab { color: #9aa0ab; }
+  body.theme-dark .activity-item { border-bottom-color: #2a2f3d; }
+  body.theme-dark .act-title { color: #f1f1f1; }
+  body.theme-dark .act-sub { color: #9aa0ab; }
+  body.theme-dark .act-time { color: #6b7280; }
+  body.theme-dark .achv { border-color: #2a2f3d; }
+  body.theme-dark .achv .at { color: #f1f1f1; }
+  body.theme-dark .achv .as { color: #9aa0ab; }
+</style>
+</th:block>
+
+<th:block th:fragment="themeScript">
+<script th:inline="javascript">
+  (function () {
+    var currentTheme = /*[[${theme}]]*/ 'light';
+    var currentAccent = /*[[${accentColor}]]*/ '#28a745';
+
+    function resolveIsDark(themeValue) {
+      if (themeValue === 'dark') return true;
+      if (themeValue === 'light') return false;
+      // 'auto' / System
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    // Apply as early as possible — this script is the first thing inside
+    // <body> on every page — to avoid a flash of the wrong theme.
+    document.documentElement.style.setProperty('--accent-color', currentAccent);
+    if (resolveIsDark(currentTheme)) {
+      document.body.classList.add('theme-dark');
+    }
+
+    // Keep System mode live on EVERY page: react if the OS/browser
+    // preference changes while the app is open, not just on Settings.
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        if (currentTheme === 'auto') {
+          document.body.classList.toggle('theme-dark', resolveIsDark('auto'));
+        }
+      });
+    }
+
+    // Exposed so page-specific scripts (e.g. Settings' theme picker) can
+    // update the in-memory value after a background save, without every
+    // page re-implementing dark/light/auto resolution logic.
+    window.CleanGuardTheme = {
+      getTheme: function () { return currentTheme; },
+      setTheme: function (value) { currentTheme = value; },
+      setAccent: function (value) {
+        currentAccent = value;
+        document.documentElement.style.setProperty('--accent-color', value);
+      },
+      resolveIsDark: resolveIsDark
+    };
+  })();
+</script>
+</th:block>
+
+</body>
+</html>

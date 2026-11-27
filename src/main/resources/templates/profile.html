@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title th:text="#{profile.browserTitle}">Profile - CleanGuard AI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+.sidebar { width: 230px; min-width: 230px; background: #1a1f2e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+.sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.brand-icon { width: 42px; height: 42px; background: #28a745; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.brand-text .title { font-size: 1rem; font-weight: 700; color: #fff; }
+.brand-text .subtitle { font-size: 0.65rem; color: #aab; }
+.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; border: 2px solid #28a745; flex-shrink: 0; }
+.user-info .name { font-size: 0.9rem; font-weight: 600; color: #fff; }
+.user-status { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #aab; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a745; }
+.sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 16px 6px; }
+.sidebar-nav { list-style: none; padding: 0 8px; }
+.sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #aab; text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+.sidebar-nav li a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+/* .sidebar-nav li a.active is now centralized in fragments/theme.html (uses var(--accent-color)) — do not redefine here. */
+.sidebar-nav li a i { font-size: 1rem; width: 18px; }
+.sidebar-promo { margin: 16px; background: linear-gradient(135deg,#1a3c2e,#0f5132); border-radius: 12px; padding: 16px; text-align: center; margin-top: auto; }
+.sidebar-promo p { font-size: 0.8rem; color: #cde; margin-bottom: 4px; }
+.sidebar-promo .promo-highlight { font-size: 1rem; font-weight: 700; color: #5bde8e; }
+.main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { background: #fff; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; padding: 0 24px; height: 60px; gap: 16px; flex-shrink: 0; }
+.search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f4f6f9; border-radius: 8px; padding: 7px 14px; gap: 8px; }
+.search-bar input { border: none; background: transparent; outline: none; font-size: 0.88rem; color: #555; width: 100%; }
+.topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #f4f6f9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; color: #555; }
+.badge-dot { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+.badge-red { background: #e74c3c; } .badge-green { background: #28a745; }
+.topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.topbar-user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; }
+.topbar-user .uname { font-size: 0.88rem; font-weight: 600; color: #222; }
+.topbar-user .urole { font-size: 0.72rem; color: #888; }
+.page-content { flex: 1; overflow-y: auto; padding: 24px; }
+.profile-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+.profile-hero { background: linear-gradient(145deg,#0f2518 0%,#1a3c2e 45%,#0d4f30 100%); border-radius: 16px; padding: 28px 22px; text-align: center; position: relative; overflow: hidden; color: #fff; margin-bottom: 16px; }
+.profile-hero::before { content:''; position:absolute; width:200px; height:200px; border-radius:50%; border:40px solid rgba(40,167,69,0.08); top:-60px; right:-60px; }
+.profile-hero-content { position: relative; z-index: 2; }
+.profile-photo { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 14px; border: 4px solid rgba(40,167,69,0.4); position: relative; }
+.photo-edit { position: absolute; bottom: 2px; right: 2px; width: 28px; height: 28px; background: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid #1a3c2e; cursor: pointer; }
+.profile-hero h4 { font-size: 1.2rem; font-weight: 700; margin-bottom: 2px; }
+.profile-hero .role-tag { font-size: 0.78rem; color: #5bde8e; font-weight: 600; margin-bottom: 12px; }
+.profile-hero .bio-line { font-size: 0.78rem; color: rgba(255,255,255,0.65); line-height: 1.5; margin-bottom: 16px; }
+.hero-badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+.hero-badge { background: rgba(40,167,69,0.15); border: 1px solid rgba(40,167,69,0.3); border-radius: 20px; padding: 4px 12px; font-size: 0.7rem; color: #5bde8e; font-weight: 600; }
+.hero-stats { display: flex; justify-content: space-around; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); }
+.hero-stat .n { font-size: 1.1rem; font-weight: 700; color: #5bde8e; }
+.hero-stat .l { font-size: 0.68rem; color: rgba(255,255,255,0.55); margin-top: 2px; }
+.info-card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); margin-bottom: 16px; }
+.info-card h6 { font-size: 0.85rem; font-weight: 700; color: #1a1f2e; margin-bottom: 12px; }
+.info-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; font-size: 0.8rem; }
+.info-row:last-child { border-bottom: none; }
+.info-row i { color: #28a745; width: 18px; }
+.info-row .lbl { color: #999; min-width: 70px; }
+.info-row .val { color: #333; font-weight: 600; }
+.snap-card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.snap-card h6 { font-size: 0.85rem; font-weight: 700; color: #1a1f2e; margin-bottom: 4px; }
+.snap-card .snap-sub { font-size: 0.72rem; color: #aaa; margin-bottom: 14px; }
+.snap-feature { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 12px; }
+.snap-feature:last-child { margin-bottom: 0; }
+.snap-feature .icon { width: 30px; height: 30px; border-radius: 8px; background: #e8f5e9; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; color: #28a745; }
+.snap-feature .txt { font-size: 0.76rem; color: #555; line-height: 1.4; }
+.snap-feature .txt b { color: #1a1f2e; }
+.right-col { display: flex; flex-direction: column; gap: 16px; }
+.tabs-row { display: flex; gap: 8px; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.ptab { flex: 1; text-align: center; padding: 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: #888; cursor: pointer; transition: all 0.2s; }
+.ptab.active { background: linear-gradient(135deg,#28a745,#20c954); color: #fff; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); margin-bottom: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.card-head h5 { font-size: 1rem; font-weight: 700; color: #1a1f2e; margin-bottom: 3px; }
+.card-head p { font-size: 0.78rem; color: #888; }
+.btn-g { background: linear-gradient(135deg,#28a745,#20c954); color: #fff; border: none; border-radius: 9px; padding: 9px 18px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.btn-outline { border: 1.5px solid #e0e0e0; color: #555; background: #fff; border-radius: 9px; padding: 9px 18px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.btn-outline:hover { border-color: #28a745; color: #28a745; }
+.btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fg { margin-bottom: 4px; }
+.fg label { display: block; font-size: 0.78rem; font-weight: 600; color: #444; margin-bottom: 6px; }
+.fg input, .fg select, .fg textarea { width: 100%; padding: 9px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 0.83rem; color: #333; outline: none; background: #fafafa; font-family: inherit; }
+.fg input:focus, .fg textarea:focus { border-color: #28a745; background: #fff; }
+.fg input:disabled { background: #f0f0f0; color: #999; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
+.activity-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+.activity-item:last-child { border-bottom: none; }
+.act-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0; }
+.act-info { flex: 1; }
+.act-title { font-size: 0.82rem; font-weight: 600; color: #222; }
+.act-sub { font-size: 0.72rem; color: #aaa; margin-top: 2px; }
+.act-time { font-size: 0.7rem; color: #bbb; white-space: nowrap; }
+.badge-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.achv { text-align: center; padding: 16px 10px; border: 1.5px solid #f0f0f0; border-radius: 12px; transition: all 0.2s; }
+.achv:hover { border-color: #c8e6c9; transform: translateY(-2px); }
+.achv .ai { font-size: 1.8rem; margin-bottom: 8px; }
+.achv .at { font-size: 0.76rem; font-weight: 700; color: #222; }
+.achv .as { font-size: 0.66rem; color: #aaa; margin-top: 2px; }
+.achv.locked { opacity: 0.4; filter: grayscale(1); }
+.achv.locked:hover { transform: none; border-color: #f0f0f0; }
+.tech-pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tech-pill { background: #f0faf3; border: 1px solid #c8e6c9; color: #28a745; padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.otp-box { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.otp-box input { flex: 1; padding: 9px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 0.9rem; text-align: center; letter-spacing: 3px; font-weight: 700; }
+</style>
+<!-- Shared appearance CSS (accent variable + dark-mode overrides for all pages) -->
+<th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>
+</head>
+<body>
+
+<!-- Shared appearance init script — applies saved theme/accent immediately
+     on load, before the rest of the page finishes parsing. ${theme}/
+     ${accentColor} are supplied on every page by GlobalAppearanceModelAdvice. -->
+<th:block th:replace="~{fragments/theme :: themeScript}"></th:block>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div class="brand-text">
+      <div class="title" th:text="#{app.name}">CleanGuard AI</div>
+      <div class="subtitle" th:text="#{app.subtitle}">AI Waste Monitoring System</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">👤</div>
+    <div class="user-info">
+      <div class="name" th:text="${userName}">Admin User</div>
+      <div class="user-status"><span class="status-dot"></span> <span th:text="#{sidebar.status.online}">Online</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section-label" th:text="#{sidebar.section.mainMenu}">Main Menu</div>
+  <ul class="sidebar-nav">
+    <li><a th:href="@{/dashboard}"><i class="bi bi-grid-1x2-fill"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li><a th:href="@{/monitoring}"><i class="bi bi-camera-video"></i> <span th:text="#{nav.monitoring}">Live Monitoring</span></a></li>
+    <li><a th:href="@{/incidents}"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{nav.incidents}">Incidents</span></a></li>
+    <li><a th:href="@{/analytics}"><i class="bi bi-bar-chart-line"></i> <span th:text="#{nav.analytics}">Analytics</span></a></li>
+    <li><a th:href="@{/reports}"><i class="bi bi-file-earmark-text"></i> <span th:text="#{nav.reports}">Reports</span></a></li>
+    <li><a th:href="@{/users}"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a></li>
+    <li><a th:href="@{/notifications}"><i class="bi bi-bell"></i> <span th:text="#{nav.notifications}">Notifications</span></a></li>
+    <li><a th:href="@{/profile}" class="active"><i class="bi bi-person"></i> <span th:text="#{nav.profile}">Profile</span></a></li>
+    <li><a th:href="@{/settings}"><i class="bi bi-gear"></i> <span th:text="#{nav.settings}">Settings</span></a></li>
+    <li><a th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> <span th:text="#{nav.logout}">Logout</span></a></li>
+  </ul>
+  <div class="sidebar-promo">
+    <div style="font-size:2rem;">🏙️</div>
+    <p th:text="#{sidebar.promo.title}">Make Our City</p>
+    <div class="promo-highlight" th:text="#{sidebar.promo.highlight}">Clean &amp; Green 🌿</div>
+  </div>
+</aside>
+
+<div class="main-wrapper">
+  <div class="topbar">
+    <i class="bi bi-list" style="font-size:1.3rem;color:#555;cursor:pointer;" onclick="toggleSidebar()"></i>
+    <div class="search-bar">
+      <i class="bi bi-search" style="color:#aaa;"></i>
+      <input type="text" th:placeholder="#{profile.search.placeholder}" placeholder="Search...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="window.location.href='/notifications'">
+        <i class="bi bi-bell"></i>
+        <span class="badge-dot badge-red" th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}" th:text="${unreadNotificationCount}">5</span>
+      </div>
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-envelope"></i><span class="badge-dot badge-green">3</span></div>
+      <div class="topbar-user" onclick="window.location.href='/profile'">
+        <div class="av">👤</div>
+        <div><div class="uname" th:text="${userName}">Admin User</div><div class="urole" th:text="${userRole}">Administrator</div></div>
+        <i class="bi bi-chevron-down" style="font-size:0.75rem;color:#888;"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="profile-layout">
+
+      <div>
+        <div class="profile-hero">
+          <div class="profile-hero-content">
+            <div class="profile-photo">
+              👤
+              <div class="photo-edit"><i class="bi bi-camera-fill"></i></div>
+            </div>
+            <h4 th:text="${user.fullName}">Admin User</h4>
+            <div class="role-tag" th:text="${user.role}">Administrator</div>
+            <p class="bio-line" th:text="${user.bio != null and !user.bio.isEmpty()} ? ${user.bio} : #{profile.defaultBio}">
+              Manages waste monitoring operations on CleanGuard AI.
+            </p>
+            <div class="hero-badges">
+              <span class="hero-badge" th:if="${user.active}" th:text="#{profile.badge.active}">✅ Active Account</span>
+              <span class="hero-badge" th:unless="${user.active}" th:text="#{profile.badge.inactive}">⛔ Inactive Account</span>
+              <span class="hero-badge" th:if="${user.twoFactorEnabled}" th:text="#{profile.badge.twoFactorEnabled}">🔐 2FA Enabled</span>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat"><div class="n" th:text="${totalIncidents}">0</div><div class="l" th:text="#{profile.stat.totalIncidents}">Total Incidents (System)</div></div>
+              <div class="hero-stat"><div class="n" th:text="${resolvedIncidents}">0</div><div class="l" th:text="#{profile.stat.resolvedIncidents}">Resolved (System)</div></div>
+              <div class="hero-stat"><div class="n" th:text="${avgAiConfidence} + '%'">0%</div><div class="l" th:text="#{profile.stat.avgAiConfidence}">Avg AI Confidence</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h6 th:text="#{profile.contact.title}">Contact &amp; Info</h6>
+          <div class="info-row"><i class="bi bi-envelope"></i><span class="lbl" th:text="#{profile.contact.email}">Email</span><span class="val" th:text="${user.email}">admin@cleanguard.in</span></div>
+          <div class="info-row"><i class="bi bi-telephone"></i><span class="lbl" th:text="#{profile.contact.phone}">Phone</span><span class="val" th:text="${user.phoneNumber != null and !user.phoneNumber.isEmpty()} ? ${user.phoneNumber} : #{profile.contact.notProvided}">+91 00000 00000</span></div>
+          <div class="info-row"><i class="bi bi-geo-alt"></i><span class="lbl" th:text="#{profile.contact.zone}">Zone</span><span class="val" th:text="${user.zone != null and !user.zone.isEmpty()} ? ${user.zone} : #{profile.contact.notAssigned}">Not assigned</span></div>
+          <div class="info-row"><i class="bi bi-building"></i><span class="lbl" th:text="#{profile.contact.organization}">Organization</span><span class="val" th:text="${user.organization != null and !user.organization.isEmpty()} ? ${user.organization} : #{profile.contact.notSet}">Not set</span></div>
+          <div class="info-row"><i class="bi bi-person-badge"></i><span class="lbl" th:text="#{profile.contact.role}">Role</span><span class="val" th:text="${user.role}">Administrator</span></div>
+          <div class="info-row">
+            <i class="bi bi-circle-fill" th:style="${user.active} ? 'color:#28a745;font-size:0.6rem;' : 'color:#e74c3c;font-size:0.6rem;'"></i>
+            <span class="lbl" th:text="#{profile.contact.status}">Status</span>
+            <span class="val" th:text="${user.active} ? #{profile.contact.statusActive} : #{profile.contact.statusInactive}">Active</span>
+          </div>
+          <div class="info-row"><i class="bi bi-calendar3"></i><span class="lbl" th:text="#{profile.contact.joined}">Joined</span><span class="val" th:text="${user.createdAt != null ? #temporals.format(user.createdAt,'MMMM yyyy') : '—'}">January 2026</span></div>
+        </div>
+
+        <div class="snap-card">
+          <h6 th:text="#{profile.snapshot.title}">📄 System Snapshot</h6>
+          <div class="snap-sub" th:text="#{profile.snapshot.subtitle}">Core capabilities of CleanGuard AI</div>
+          <div class="snap-feature">
+            <div class="icon">🔊</div>
+            <div class="txt"><b th:text="#{profile.snapshot.voiceAlert.title}">Instant Voice Alert</b> — <span th:text="#{profile.snapshot.voiceAlert.desc}">plays a real-time warning when waste is detected.</span></div>
+          </div>
+          <div class="snap-feature">
+            <div class="icon">🤖</div>
+            <div class="txt"><b th:text="#{profile.snapshot.aiDetection.title}">AI Waste Detection</b> — <span th:text="#{profile.snapshot.aiDetection.desc}">image-based detection module identifies waste automatically.</span></div>
+          </div>
+          <div class="snap-feature">
+            <div class="icon">📋</div>
+            <div class="txt"><b th:text="#{profile.snapshot.incidentMgmt.title}">Incident Management</b> — <span th:text="#{profile.snapshot.incidentMgmt.desc}">tracks detection, assignment, and resolution of incidents.</span></div>
+          </div>
+          <div class="snap-feature">
+            <div class="icon">📍</div>
+            <div class="txt"><b th:text="#{profile.snapshot.hotspot.title}">Waste Hotspot Analysis</b> — <span th:text="#{profile.snapshot.hotspot.desc}">flags high-risk dumping zones for authorities.</span></div>
+          </div>
+          <div class="snap-feature">
+            <div class="icon">☁️</div>
+            <div class="txt"><b th:text="#{profile.snapshot.cloudDb.title}">Cloud Database</b> — <span th:text="#{profile.snapshot.cloudDb.desc}">secure MySQL storage for all platform data.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+
+        <div class="tabs-row">
+          <div class="ptab active" onclick="showProfilePanel('overview', this)" th:text="#{profile.tabs.overview}">Overview</div>
+          <div class="ptab" onclick="showProfilePanel('edit', this)" th:text="#{profile.tabs.edit}">Edit Profile</div>
+          <div class="ptab" onclick="showProfilePanel('activity', this)" th:text="#{profile.tabs.activity}">Activity</div>
+          <div class="ptab" onclick="showProfilePanel('security', this)" th:text="#{profile.tabs.security}">Security</div>
+        </div>
+
+        <div class="panel active" id="ppanel-overview">
+          <div class="card">
+            <div class="card-head"><div><h5 th:text="#{profile.about.title}">About</h5><p th:text="#{profile.about.subtitle}">Role summary and responsibilities</p></div></div>
+            <p style="font-size:0.84rem;color:#555;line-height:1.7;" th:text="#{profile.about.text(${user.role})}">
+              This account has Administrator-level access to CleanGuard AI. Responsibilities include reviewing AI-detected incidents, assigning field officers, tracking resolution status, and generating reports.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h5 th:text="#{profile.techStack.title}">Tech Stack</h5><p th:text="#{profile.techStack.subtitle}">Technologies actually powering this platform</p></div></div>
+            <div class="tech-pill-row">
+              <span class="tech-pill">☕ Java / Spring Boot</span>
+              <span class="tech-pill">🌱 Spring MVC / Spring Data JPA</span>
+              <span class="tech-pill">🐬 MySQL Database</span>
+              <span class="tech-pill">🌿 Thymeleaf</span>
+              <span class="tech-pill">🎨 HTML / CSS / Bootstrap</span>
+              <span class="tech-pill">⚡ JavaScript</span>
+              <span class="tech-pill">🤖 AI Image Detection</span>
+              <span class="tech-pill">📲 Twilio SMS</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h5 th:text="#{profile.achievements.title}">Achievements</h5><p th:text="#{profile.achievements.subtitle}">Platform milestones — derived from real activity linked to your account</p></div></div>
+            <div class="badge-grid">
+              <div class="achv" th:each="a : ${achievements}" th:classappend="${a.unlocked} ? '' : 'locked'">
+                <div class="ai" th:text="${a.icon}">🏆</div>
+                <div class="at" th:text="${a.title}">Achievement</div>
+                <div class="as" th:if="${a.unlocked}" th:text="${a.sub}">Details</div>
+                <div class="as" th:unless="${a.unlocked}" th:text="#{profile.achievements.lockedPrefix} + ${a.sub}">Details</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="ppanel-edit">
+          <div class="card">
+            <div class="card-head"><div><h5 th:text="#{profile.edit.title}">Edit Profile</h5><p th:text="#{profile.edit.subtitle}">Update your personal information</p></div></div>
+
+            <div th:if="${success}" style="background:#d1e7dd;color:#0a3622;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.83rem;font-weight:600;" th:text="${success}"></div>
+            <div th:if="${profileError}" style="background:#fce4ec;color:#b71c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.83rem;font-weight:600;" th:text="${profileError}"></div>
+
+            <form th:action="@{/profile/update}" method="post" autocomplete="off">
+              <div class="form-grid">
+                <div class="fg"><label th:text="#{profile.edit.fullName}">Full Name</label><input type="text" name="fullName" th:value="${user.fullName}" autocomplete="off" required></div>
+                <div class="fg">
+                  <label th:text="#{profile.edit.role}">Role</label>
+                  <input type="text" th:value="${user.role}" disabled>
+                  <div style="font-size:0.68rem;color:#aaa;margin-top:4px;">
+                    <span th:text="#{profile.edit.roleHint}">Role changes are managed by an administrator via</span> <a th:href="@{/users}" style="color:#28a745;font-weight:600;" th:text="#{profile.edit.roleHint.link}">User Management</a>.
+                  </div>
+                </div>
+                <div class="fg"><label th:text="#{profile.edit.email}">Email Address</label><input type="email" name="email" th:value="${user.email}" autocomplete="off" required></div>
+                <div class="fg"><label th:text="#{profile.edit.phone}">Phone Number</label><input type="text" name="phoneNumber" th:value="${user.phoneNumber}" autocomplete="off"></div>
+                <div class="fg"><label th:text="#{profile.edit.organization}">Organization</label><input type="text" name="organization" th:value="${user.organization}" autocomplete="off"></div>
+                <div class="fg"><label th:text="#{profile.edit.zone}">Zone / Location</label><input type="text" name="zone" th:value="${user.zone}" autocomplete="off"></div>
+              </div>
+              <div class="fg" style="margin-top:16px;">
+                <label th:text="#{profile.edit.bio}">Bio</label>
+                <textarea name="bio" rows="3" th:text="${user.bio}"></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-outline" onclick="showProfilePanel('overview', document.querySelectorAll('.ptab')[0])" th:text="#{common.cancel}">Cancel</button>
+                <button type="submit" class="btn-g"><i class="bi bi-check-lg"></i> <span th:text="#{common.saveChanges}">Save Changes</span></button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel" id="ppanel-activity">
+          <div class="card">
+            <div class="card-head"><div><h5 th:text="#{profile.activity.title}">Recent Activity</h5><p th:text="#{profile.activity.subtitle}">Real audit log — actions linked to your account</p></div></div>
+
+            <div th:each="item : ${recentActivity}" class="activity-item">
+              <div class="act-icon" th:style="'background:' + ${item.iconBg} + ';'" th:text="${item.icon}">✅</div>
+              <div class="act-info">
+                <div class="act-title" th:text="${item.title}">Activity</div>
+                <div class="act-sub" th:text="${item.sub}">Details</div>
+              </div>
+              <div class="act-time" th:text="${item.timeDisplay}">--</div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(recentActivity)}" style="text-align:center;padding:30px 10px;color:#aaa;font-size:0.85rem;">
+              <i class="bi bi-inbox" style="font-size:1.8rem;display:block;margin-bottom:8px;"></i>
+              <span th:text="#{profile.activity.empty}">No recent activity available.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="ppanel-security">
+          <div class="card">
+            <div class="card-head"><div><h5 th:text="#{profile.security.title}">Change Password</h5><p th:text="#{profile.security.subtitle}">Keep your account secure</p></div></div>
+
+            <div th:if="${passwordSuccess}" style="background:#d1e7dd;color:#0a3622;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.83rem;font-weight:600;" th:text="${passwordSuccess}"></div>
+            <div th:if="${passwordError}" style="background:#fce4ec;color:#b71c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.83rem;font-weight:600;" th:text="${passwordError}"></div>
+
+            <form th:action="@{/profile/change-password}" method="post" autocomplete="off">
+              <div class="form-grid">
+                <div class="fg" style="grid-column:span 2;"><label th:text="#{settings.security.label.currentPassword}">Current Password</label><input type="password" name="currentPassword" autocomplete="current-password" required></div>
+                <div class="fg"><label th:text="#{settings.security.label.newPassword}">New Password</label><input type="password" name="newPassword" autocomplete="new-password" required></div>
+                <div class="fg"><label th:text="#{profile.security.confirmPassword}">Confirm Password</label><input type="password" name="confirmPassword" autocomplete="new-password" required></div>
+              </div>
+              <div style="font-size:0.72rem;color:#aaa;margin-top:10px;" th:text="#{profile.security.minChars}">Minimum 8 characters</div>
+              <div class="form-actions">
+                <button type="submit" class="btn-g"><i class="bi bi-key"></i> <span th:text="#{settings.security.updatePassword}">Update Password</span></button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.display = (sidebar.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  function showProfilePanel(name, el) {
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('ppanel-' + name).classList.add('active');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const hasProfileMsg = document.querySelector('#ppanel-edit [style*="background:#d1e7dd"], #ppanel-edit [style*="background:#fce4ec"]');
+    const hasPasswordMsg = document.querySelector('#ppanel-security [style*="background:#d1e7dd"], #ppanel-security [style*="background:#fce4ec"]');
+    const tabs = document.querySelectorAll('.ptab');
+    if (hasProfileMsg) {
+      showProfilePanel('edit', tabs[1]);
+    } else if (hasPasswordMsg) {
+      showProfilePanel('security', tabs[3]);
+    }
+  });
+</script>
+</body>
+</html>

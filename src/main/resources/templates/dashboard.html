@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{dashboard.browserTitle}">Dashboard - CleanGuard AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background: #1a1f2e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .brand-icon { width: 42px; height: 42px; background: #28a745; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .brand-text .title { font-size: 1rem; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand-text .subtitle { font-size: 0.65rem; color: #aab; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .user-avatar-placeholder { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; border: 2px solid #28a745; flex-shrink: 0; }
+    .user-info .name { font-size: 0.9rem; font-weight: 600; color: #fff; }
+    .user-status { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #aab; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a745; }
+    .sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 16px 6px; }
+    .sidebar-nav { list-style: none; padding: 0 8px; }
+    .sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #aab; text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .sidebar-nav li a i { font-size: 1rem; width: 18px; }
+    .sidebar-promo { margin: 16px; background: linear-gradient(135deg, #1a3c2e, #0f5132); border-radius: 12px; padding: 16px; text-align: center; margin-top: auto; }
+    .sidebar-promo p { font-size: 0.8rem; color: #cde; margin-bottom: 4px; }
+    .sidebar-promo .promo-highlight { font-size: 1rem; font-weight: 700; color: #5bde8e; }
+    .sidebar-promo .promo-icon { font-size: 2.5rem; margin-bottom: 6px; }
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { background: #fff; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; padding: 0 24px; height: 60px; gap: 16px; flex-shrink: 0; }
+    .topbar .menu-toggle { font-size: 1.3rem; color: #555; cursor: pointer; }
+    .search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f4f6f9; border-radius: 8px; padding: 7px 14px; gap: 8px; }
+    .search-bar input { border: none; background: transparent; outline: none; font-size: 0.88rem; color: #555; width: 100%; }
+    .search-bar i { color: #aaa; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #f4f6f9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; color: #555; }
+    .badge-dot { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+    .badge-red { background: #e74c3c; }
+    .badge-green { background: #28a745; }
+    .topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .topbar-user .avatar-placeholder { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; }
+    .topbar-user .user-text .name { font-size: 0.88rem; font-weight: 600; color: #222; }
+    .topbar-user .user-text .role { font-size: 0.72rem; color: #888; }
+    .page-content { flex: 1; overflow-y: auto; padding: 24px; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 700; color: #1a1f2e; margin-bottom: 3px; }
+    .page-header p { font-size: 0.85rem; color: #888; }
+    .page-header .date-time { font-size: 0.82rem; color: #888; }
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .stat-card { border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+    .stat-card.green { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+    .stat-card.red   { background: linear-gradient(135deg, #e74c3c, #ff6b6b); }
+    .stat-card.blue  { background: linear-gradient(135deg, #2980b9, #3498db); }
+    .stat-card.purple{ background: linear-gradient(135deg, #8e44ad, #9b59b6); }
+    .stat-card .label { font-size: 0.8rem; font-weight: 500; opacity: 0.9; margin-bottom: 4px; }
+    .stat-card .value { font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+    .stat-card .change { font-size: 0.75rem; opacity: 0.85; }
+    .stat-card .icon-circle { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .charts-row { display: grid; grid-template-columns: 1fr 380px; gap: 16px; margin-bottom: 20px; }
+    .chart-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .chart-card .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .chart-card h5 { font-size: 1rem; font-weight: 700; color: #1a1f2e; }
+    .filter-btn { font-size: 0.78rem; border: 1px solid #ddd; border-radius: 6px; padding: 4px 10px; background: #fff; color: #555; cursor: pointer; }
+    .donut-wrap { display: flex; align-items: center; gap: 20px; }
+    .donut-wrap canvas { max-width: 170px; max-height: 170px; }
+    .legend-list { list-style: none; }
+    .legend-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: #444; margin-bottom: 10px; }
+    .legend-list li .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-list li .legend-name { flex: 1; }
+    .legend-list li .legend-pct { font-weight: 600; color: #222; }
+    .bottom-row { display: grid; grid-template-columns: 1fr 380px; gap: 16px; }
+    .table-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .table-card h5 { font-size: 1rem; font-weight: 700; color: #1a1f2e; margin-bottom: 14px; }
+    .incidents-table { width: 100%; border-collapse: collapse; }
+    .incidents-table th { font-size: 0.75rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+    .incidents-table td { padding: 10px 10px; font-size: 0.83rem; color: #333; border-bottom: 1px solid #f8f8f8; vertical-align: middle; }
+    .incidents-table tr:last-child td { border-bottom: none; }
+    .img-placeholder { width: 40px; height: 32px; border-radius: 6px; background: linear-gradient(135deg, #667eea22, #764ba222); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .location-cell { display: flex; align-items: center; gap: 4px; }
+    .location-cell i { color: #28a745; font-size: 0.8rem; }
+    .badge-status { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .badge-pending  { background: #fff3cd; color: #856404; }
+    .badge-progress { background: #cff4fc; color: #055160; }
+    .badge-resolved { background: #d1e7dd; color: #0a3622; }
+    .view-btn { width: 30px; height: 30px; border-radius: 6px; background: #e8f5e9; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #28a745; font-size: 0.9rem; }
+    .view-all-btn { display: block; margin: 14px auto 0; background: var(--accent-color); color: #fff; border: none; border-radius: 8px; padding: 9px 28px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .ai-preview-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .ai-preview-card h5 { font-size: 1rem; font-weight: 700; color: #1a1f2e; margin-bottom: 14px; }
+    .detection-image-wrap { position: relative; border-radius: 10px; overflow: hidden; height: 175px; background: #1a1f2e; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .detection-image-wrap .bg-scene { width: 100%; height: 100%; background: linear-gradient(180deg, #2d4a3e 0%, #1a3028 50%, #0f1f18 100%); display: flex; align-items: flex-end; justify-content: center; position: relative; overflow: hidden; }
+    .waste-pile { width: 100%; height: 70%; background: linear-gradient(180deg, #5a4a3a, #3d2e20); border-radius: 60% 40% 0 0 / 30% 30% 0 0; position: absolute; bottom: 0; }
+    .detection-box { position: absolute; border: 2px solid #e74c3c; border-radius: 4px; bottom: 20%; left: 50%; transform: translateX(-50%); width: 65%; height: 48%; }
+    .detection-label { position: absolute; top: -1px; left: -1px; background: #e74c3c; color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 0 0 4px 0; }
+    .bin-icon { position: absolute; right: 14px; top: 14px; font-size: 2.2rem; opacity: 0.5; }
+    .ai-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: #555; margin-bottom: 12px; }
+    .ai-meta span i { color: #28a745; margin-right: 3px; }
+    .view-details-btn { width: 100%; background: var(--accent-color); color: #fff; border: none; border-radius: 8px; padding: 9px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .no-data { text-align: center; padding: 20px; color: #aaa; font-size: 0.85rem; }
+  </style>
+  <!-- Shared appearance CSS (accent variable + dark-mode overrides for all pages) -->
+  <th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>
+</head>
+<body>
+
+<!-- Shared appearance init script — applies saved theme/accent immediately
+     on load, before the rest of the page finishes parsing. ${theme}/
+     ${accentColor} are supplied on every page by
+     GlobalAppearanceModelAdvice, the same way SettingsController already
+     supplies them to the Settings page. -->
+<th:block th:replace="~{fragments/theme :: themeScript}"></th:block>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div class="brand-text">
+      <div class="title">CleanGuard AI</div>
+      <div class="subtitle" th:text="#{app.subtitle}">AI Waste Monitoring System</div>
+    </div>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar-placeholder">👤</div>
+    <div class="user-info">
+      <div class="name" th:text="${userName}">Admin User</div>
+      <div class="user-status"><span class="status-dot"></span> <span th:text="#{sidebar.status.online}">Online</span></div>
+    </div>
+  </div>
+
+  <div class="sidebar-section-label" th:text="#{sidebar.section.mainMenu}">Main Menu</div>
+
+  <ul class="sidebar-nav">
+    <li><a th:href="@{/dashboard}" class="active"><i class="bi bi-grid-1x2-fill"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li><a th:href="@{/monitoring}"><i class="bi bi-camera-video"></i> <span th:text="#{nav.monitoring}">Live Monitoring</span></a></li>
+    <li><a th:href="@{/incidents}"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{nav.incidents}">Incidents</span></a></li>
+    <li><a th:href="@{/analytics}"><i class="bi bi-bar-chart-line"></i> <span th:text="#{nav.analytics}">Analytics</span></a></li>
+    <li><a th:href="@{/reports}"><i class="bi bi-file-earmark-text"></i> <span th:text="#{nav.reports}">Reports</span></a></li>
+    <li><a th:href="@{/users}"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a></li>
+    <li><a th:href="@{/notifications}"><i class="bi bi-bell"></i> <span th:text="#{nav.notifications}">Notifications</span></a></li>
+    <li><a th:href="@{/profile}"><i class="bi bi-person"></i> <span th:text="#{nav.profile}">Profile</span></a></li>
+    <li><a th:href="@{/settings}"><i class="bi bi-gear"></i> <span th:text="#{nav.settings}">Settings</span></a></li>
+    <li><a th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> <span th:text="#{nav.logout}">Logout</span></a></li>
+  </ul>
+
+  <div class="sidebar-promo">
+    <div class="promo-icon">🏙️</div>
+    <p th:text="#{sidebar.promo.title}">Make Our City</p>
+    <div class="promo-highlight" th:text="#{sidebar.promo.highlight}">Clean &amp; Green 🌿</div>
+  </div>
+</aside>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<div class="main-wrapper">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <i class="bi bi-list menu-toggle" onclick="toggleSidebar()"></i>
+    <div class="search-bar">
+      <i class="bi bi-search"></i>
+      <input type="text" id="dashboardSearchInput" oninput="filterIncidentsTable()" th:placeholder="#{dashboard.search.placeholder}" placeholder="Search here...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="window.location.href='/notifications'">
+        <i class="bi bi-bell"></i>
+        <span class="badge-dot badge-red" th:text="${unreadNotifications}">0</span>
+      </div>
+      <div class="icon-btn" onclick="window.location.href='/notifications'">
+        <i class="bi bi-envelope"></i>
+        <span class="badge-dot badge-green">3</span>
+      </div>
+      <div class="topbar-user" onclick="window.location.href='/profile'">
+        <div class="avatar-placeholder">👤</div>
+        <div class="user-text">
+          <div class="name" th:text="${userName}">Admin User</div>
+          <div class="role" th:text="${userRole}">Administrator</div>
+        </div>
+        <i class="bi bi-chevron-down" style="font-size:0.75rem;color:#888;"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h2 th:text="#{nav.dashboard}">Dashboard</h2>
+        <p><span th:text="#{dashboard.welcome.prefix}">Welcome back,</span> <strong th:text="${userName}">Admin</strong><span th:text="#{dashboard.welcome.suffix}">! Here's what's happening today.</span></p>
+      </div>
+      <div class="date-time" id="dateTime"></div>
+    </div>
+
+    <!-- Stat Cards — REAL DATA FROM MYSQL -->
+    <div class="stat-cards">
+      <div class="stat-card green">
+        <div>
+          <div class="label" th:text="#{dashboard.stat.totalIncidents.label}">Total Incidents</div>
+          <div class="value" th:text="${totalIncidents}">0</div>
+          <div class="change" th:text="#{dashboard.stat.totalIncidents.change}">Total incidents in database</div>
+        </div>
+        <div class="icon-circle"><i class="bi bi-trash"></i></div>
+      </div>
+      <div class="stat-card red">
+        <div>
+          <div class="label" th:text="#{dashboard.stat.pendingIncidents.label}">Pending Incidents</div>
+          <div class="value" th:text="${pendingIncidents}">0</div>
+          <div class="change" th:text="#{dashboard.stat.pendingIncidents.change}">Awaiting resolution</div>
+        </div>
+        <div class="icon-circle"><i class="bi bi-hourglass-split"></i></div>
+      </div>
+      <div class="stat-card blue">
+        <div>
+          <div class="label" th:text="#{dashboard.stat.resolvedIncidents.label}">Resolved Incidents</div>
+          <div class="value" th:text="${resolvedIncidents}">0</div>
+          <div class="change" th:text="#{dashboard.stat.resolvedIncidents.change}">Successfully resolved</div>
+        </div>
+        <div class="icon-circle"><i class="bi bi-check-circle"></i></div>
+      </div>
+      <div class="stat-card purple">
+        <div>
+          <div class="label" th:text="#{dashboard.stat.activeCameras.label}">Active Cameras</div>
+          <div class="value" th:text="${activeCameras}">0</div>
+          <div class="change" th:text="#{dashboard.stat.activeCameras.change}">Cameras online</div>
+        </div>
+        <div class="icon-circle"><i class="bi bi-cpu"></i></div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="card-header-row">
+          <h5 th:text="#{dashboard.chart.incidentsOverview}">Incidents Overview</h5>
+          <select class="filter-btn" id="chartRangeSelect" onchange="updateChartRange()">
+            <option value="7" th:text="#{dashboard.chart.last7Days}">Last 7 Days</option>
+            <option value="30" th:text="#{dashboard.chart.last30Days}">Last 30 Days</option>
+          </select>
+        </div>
+        <canvas id="incidentsChart" height="130"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="card-header-row">
+          <h5 th:text="#{dashboard.chart.incidentsByCategory}">Incidents by Category</h5>
+        </div>
+        <div class="donut-wrap">
+          <canvas id="categoryChart" width="160" height="160"></canvas>
+          <ul class="legend-list">
+            <li th:each="cat, catStat : ${categoryLabels}">
+              <span class="dot" th:style="'background:' + ${categoryColors[catStat.index]}"></span>
+              <span class="legend-name" th:text="${cat}"></span>
+              <span class="legend-pct" th:text="${categoryPercents[catStat.index]} + '%'"></span>
+            </li>
+            <li th:if="${#lists.isEmpty(categoryLabels)}">
+              <span class="legend-name" th:text="#{dashboard.chart.noCategoryData}">No category data yet</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="bottom-row">
+
+      <!-- Recent Incidents Table — REAL DATA FROM MYSQL -->
+      <div class="table-card">
+        <h5 th:text="#{dashboard.recentIncidents.title}">Recent Incidents</h5>
+        <table class="incidents-table">
+          <thead>
+            <tr>
+              <th th:text="#{dashboard.table.id}">ID</th>
+              <th th:text="#{dashboard.table.image}">Image</th>
+              <th th:text="#{dashboard.table.location}">Location</th>
+              <th th:text="#{dashboard.table.type}">Type</th>
+              <th th:text="#{dashboard.table.status}">Status</th>
+              <th th:text="#{dashboard.table.date}">Date</th>
+              <th th:text="#{dashboard.table.action}">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recentIncidentsBody">
+            <tr th:if="${#lists.isEmpty(recentIncidents)}">
+              <td colspan="7" class="no-data" th:text="#{dashboard.table.noIncidents}">
+                No incidents found in database
+              </td>
+            </tr>
+            <tr class="incident-row" th:each="incident : ${recentIncidents}">
+              <td th:text="${'#INC' + incident.incidentId}"></td>
+              <td><div class="img-placeholder">🗑️</div></td>
+              <td>
+                <div class="location-cell">
+                  <i class="bi bi-geo-alt-fill"></i>
+                  <span th:text="${incident.location}"></span>
+                </div>
+              </td>
+              <td th:text="${incident.wasteType}"></td>
+              <td>
+                <span class="badge-status"
+                      th:text="${incident.status}"
+                      th:classappend="${incident.status == 'PENDING'} ? ' badge-pending' :
+                                      (${incident.status == 'RESOLVED'} ? ' badge-resolved' :
+                                      ' badge-progress')">
+                </span>
+              </td>
+              <td th:text="${incident.date}"></td>
+              <td>
+                <button class="view-btn" th:onclick="'viewIncident(' + ${incident.incidentId} + ')'">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <a th:href="@{/incidents}">
+          <button class="view-all-btn" th:text="#{dashboard.viewAllIncidents}">View All Incidents</button>
+        </a>
+      </div>
+
+      <!-- AI Detection Preview -->
+      <div class="ai-preview-card">
+        <h5 th:text="#{dashboard.ai.previewTitle}">AI Detection Preview</h5>
+        <div class="detection-image-wrap">
+          <div class="bg-scene">
+            <div class="waste-pile"></div>
+            <div class="bin-icon">🗑️</div>
+            <div class="detection-box">
+              <span class="detection-label"
+                    th:if="${latestIncident != null}"
+                    th:text="${latestIncident.wasteType} + (${latestIncident.aiConfidence != null} ? ' ' + ${latestIncident.aiConfidence} + '%' : '')">Garbage 92.4%</span>
+              <span class="detection-label" th:if="${latestIncident == null}" th:text="#{dashboard.ai.noDetections}">No detections yet</span>
+            </div>
+          </div>
+        </div>
+        <div class="ai-meta">
+          <span><span th:text="#{dashboard.ai.location}">Location:</span>
+            <span th:text="${latestIncident != null ? latestIncident.location : #messages.msg('dashboard.ai.notAvailable')}">MG Road, Indore</span>
+          </span>
+          <span><span th:text="#{dashboard.ai.accuracy}">AI Accuracy:</span>
+            <span th:text="${latestIncident != null and latestIncident.aiConfidence != null ? latestIncident.aiConfidence + '%' : #messages.msg('dashboard.ai.notAvailable')}">93.6%</span>
+          </span>
+        </div>
+        <button class="view-details-btn" onclick="viewLatestIncident()" th:text="#{dashboard.ai.viewFullDetails}">View Full Details</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  // Localized strings for JS-generated content (modal, alerts, empty-state
+  // row, chart legend). Resolved server-side from the same message
+  // bundles used everywhere else on this page/app — no separate
+  // translation source, no hardcoded JS language switching.
+  //
+  // FIX: chartLegendDetected / chartLegendResolved reuse the existing
+  // analytics.chart.legend.detected / analytics.chart.legend.resolved
+  // keys (already translated in messages.properties, messages_hi.properties,
+  // messages_mr.properties) instead of the previously hardcoded English
+  // 'Detected' / 'Resolved' strings used directly in the Chart.js config.
+  var dashI18n = {
+    incidentPrefix:      /*[[#{dashboard.modal.incidentPrefix}]]*/      'Incident #INC',
+    location:            /*[[#{dashboard.modal.location}]]*/           'Location:',
+    wasteType:           /*[[#{dashboard.modal.wasteType}]]*/          'Waste Type:',
+    status:              /*[[#{dashboard.modal.status}]]*/             'Status:',
+    date:                /*[[#{dashboard.modal.date}]]*/               'Date:',
+    aiConfidence:        /*[[#{dashboard.modal.aiConfidence}]]*/       'AI Confidence:',
+    assignedOfficer:     /*[[#{dashboard.modal.assignedOfficer}]]*/    'Assigned Officer:',
+    notAssigned:         /*[[#{dashboard.modal.notAssigned}]]*/        'Not assigned',
+    close:                /*[[#{dashboard.modal.close}]]*/              'Close',
+    loadError:           /*[[#{dashboard.modal.loadError}]]*/          'Unable to load incident details.',
+    noIncidentsYet:       /*[[#{dashboard.modal.noIncidentsYet}]]*/     'No incidents available yet.',
+    noMatching:           /*[[#{dashboard.table.noMatching}]]*/         'No matching incidents found',
+    chartLegendDetected:  /*[[#{analytics.chart.legend.detected}]]*/    'Detected',
+    chartLegendResolved:  /*[[#{analytics.chart.legend.resolved}]]*/    'Resolved'
+  };
+
+  // FIX: the current interface locale (same value already used for
+  // th:lang on <html>) is used so the topbar clock/date and any future
+  // client-side date formatting follow the user's selected language
+  // instead of being hardcoded to English (en-GB/en-US).
+  var dashLocaleLang = /*[[${#locale.language}]]*/ 'en';
+
+  function resolveJsLocaleTag(lang) {
+    if (lang === 'hi') return 'hi-IN';
+    if (lang === 'mr') return 'mr-IN';
+    return 'en-IN';
+  }
+
+  // FIX: escapes untrusted incident field values before they are inserted
+  // into innerHTML, closing an XSS gap where location/wasteType/status/
+  // assignedOfficer values were previously concatenated into HTML
+  // unescaped.
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function updateDateTime() {
+    const now = new Date();
+    const localeTag = resolveJsLocaleTag(dashLocaleLang);
+    const opts = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
+    const date = now.toLocaleDateString(localeTag, opts);
+    const time = now.toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('dateTime').textContent = `${date} | ${time}`;
+  }
+  updateDateTime();
+  setInterval(updateDateTime, 60000);
+
+  const chartRanges = {
+    7: {
+      labels: /*[[${chartLabels}]]*/ [],
+      detected: /*[[${chartDetectedData}]]*/ [],
+      resolved: /*[[${chartResolvedData}]]*/ []
+    },
+    30: {
+      labels: /*[[${chartLabels30}]]*/ [],
+      detected: /*[[${chartDetectedData30}]]*/ [],
+      resolved: /*[[${chartResolvedData30}]]*/ []
+    }
+  };
+
+  const ctx1 = document.getElementById('incidentsChart').getContext('2d');
+  const incidentsChart = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: chartRanges[7].labels,
+      datasets: [
+        { label: dashI18n.chartLegendDetected, data: chartRanges[7].detected, borderColor: '#28a745', backgroundColor: 'rgba(40,167,69,0.08)', tension: 0.4, pointBackgroundColor: '#28a745', pointRadius: 4, fill: true },
+        { label: dashI18n.chartLegendResolved, data: chartRanges[7].resolved, borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.06)', tension: 0.4, pointBackgroundColor: '#3498db', pointRadius: 4, fill: true }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top', labels: { font: { size: 12 }, boxWidth: 12, usePointStyle: true } } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  function updateChartRange() {
+    const range = document.getElementById('chartRangeSelect').value;
+    const data = chartRanges[range];
+    incidentsChart.data.labels = data.labels;
+    incidentsChart.data.datasets[0].data = data.detected;
+    incidentsChart.data.datasets[1].data = data.resolved;
+    incidentsChart.update();
+  }
+
+  const ctx2 = document.getElementById('categoryChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: /*[[${categoryLabels}]]*/ [],
+      datasets: [{ data: /*[[${categoryValues}]]*/ [], backgroundColor: /*[[${categoryColors}]]*/ [], borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { cutout: '65%', plugins: { legend: { display: false } } }
+  });
+
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.display = (sidebar.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  function openModal(innerHtml) {
+    let overlay = document.getElementById('cgModalOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'cgModalOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeModal();
+      });
+      document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = '';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;border-radius:12px;padding:24px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);font-family:Segoe UI, Roboto, sans-serif;';
+    box.innerHTML = innerHtml;
+    overlay.appendChild(box);
+    overlay.style.display = 'flex';
+  }
+
+  function closeModal() {
+    const overlay = document.getElementById('cgModalOverlay');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function incidentDetailsHtml(inc) {
+    // FIX: every field value below is now passed through escapeHtml()
+    // before being concatenated into the HTML string, preventing incident
+    // data (location, waste type, officer name, etc.) from being
+    // interpreted as HTML/script when rendered via innerHTML.
+    return '<h3 style="margin-bottom:12px;color:#1a1f2e;">' + escapeHtml(dashI18n.incidentPrefix) + escapeHtml(inc.incidentId) + '</h3>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + escapeHtml(dashI18n.location) + '</strong> ' + escapeHtml(inc.location || '-') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + escapeHtml(dashI18n.wasteType) + '</strong> ' + escapeHtml(inc.wasteType || '-') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + escapeHtml(dashI18n.status) + '</strong> ' + escapeHtml(inc.status || '-') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + escapeHtml(dashI18n.date) + '</strong> ' + escapeHtml(inc.date || '-') + ' ' + escapeHtml(inc.time || '') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + escapeHtml(dashI18n.aiConfidence) + '</strong> ' + (inc.aiConfidence != null ? escapeHtml(inc.aiConfidence) + '%' : '-') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + escapeHtml(dashI18n.assignedOfficer) + '</strong> ' + escapeHtml(inc.assignedOfficer || dashI18n.notAssigned) + '</p>' +
+      '<button onclick="closeModal()" style="margin-top:14px;background:#28a745;color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:0.85rem;font-weight:600;cursor:pointer;">' + escapeHtml(dashI18n.close) + '</button>';
+  }
+
+  function viewIncident(id) {
+    fetch('/incidents/details/' + id)
+      .then(function (res) { if (!res.ok) throw new Error('not found'); return res.json(); })
+      .then(function (inc) { openModal(incidentDetailsHtml(inc)); })
+      .catch(function () { alert(dashI18n.loadError); });
+  }
+
+  function viewLatestIncident() {
+    fetch('/incidents/latest')
+      .then(function (res) { if (!res.ok) throw new Error('not found'); return res.json(); })
+      .then(function (inc) { openModal(incidentDetailsHtml(inc)); })
+      .catch(function () { alert(dashI18n.noIncidentsYet); });
+  }
+
+  function filterIncidentsTable() {
+    const keyword = document.getElementById('dashboardSearchInput').value.trim().toLowerCase();
+    const tbody = document.getElementById('recentIncidentsBody');
+    if (!tbody) return;
+
+    const rows = tbody.querySelectorAll('tr.incident-row');
+    let visibleCount = 0;
+
+    rows.forEach(function (row) {
+      const match = keyword === '' || (row.textContent || '').toLowerCase().includes(keyword);
+      row.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+
+    let emptyRow = document.getElementById('incidentSearchEmptyRow');
+    if (rows.length > 0 && visibleCount === 0) {
+      if (!emptyRow) {
+        emptyRow = document.createElement('tr');
+        emptyRow.id = 'incidentSearchEmptyRow';
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.className = 'no-data';
+        td.textContent = dashI18n.noMatching;
+        emptyRow.appendChild(td);
+        tbody.appendChild(emptyRow);
+      }
+      emptyRow.style.display = '';
+    } else if (emptyRow) {
+      emptyRow.style.display = 'none';
+    }
+  }
+</script>
+</body>
+</html>

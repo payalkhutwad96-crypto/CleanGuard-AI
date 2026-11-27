@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{monitoring.browserTitle}">Live Monitoring - CleanGuard AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+ 
+    .sidebar { width: 230px; min-width: 230px; background: #1a1f2e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .brand-icon { width: 42px; height: 42px; background: #28a745; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .brand-text .title { font-size: 1rem; font-weight: 700; color: #fff; }
+    .brand-text .subtitle { font-size: 0.65rem; color: #aab; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; border: 2px solid #28a745; flex-shrink: 0; }
+    .user-info .name { font-size: 0.9rem; font-weight: 600; color: #fff; }
+    .user-status { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #aab; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a745; }
+    .sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 16px 6px; }
+    .sidebar-nav { list-style: none; padding: 0 8px; }
+    .sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #aab; text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    /* .sidebar-nav li a.active is centralized in fragments/theme.html (uses var(--accent-color)) — do not redefine here. */
+    .sidebar-nav li a i { font-size: 1rem; width: 18px; }
+    .sidebar-promo { margin: 16px; background: linear-gradient(135deg,#1a3c2e,#0f5132); border-radius: 12px; padding: 16px; text-align: center; margin-top: auto; }
+    .sidebar-promo p { font-size: 0.8rem; color: #cde; margin-bottom: 4px; }
+    .sidebar-promo .promo-highlight { font-size: 1rem; font-weight: 700; color: #5bde8e; }
+ 
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { background: #fff; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; padding: 0 24px; height: 60px; gap: 16px; flex-shrink: 0; }
+    .search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f4f6f9; border-radius: 8px; padding: 7px 14px; gap: 8px; }
+    .search-bar input { border: none; background: transparent; outline: none; font-size: 0.88rem; color: #555; width: 100%; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #f4f6f9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; color: #555; }
+    .badge-dot { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+    .badge-red { background: #e74c3c; } .badge-green { background: #28a745; }
+    .topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .topbar-user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; }
+    .topbar-user .uname { font-size: 0.88rem; font-weight: 600; color: #222; }
+    .topbar-user .urole { font-size: 0.72rem; color: #888; }
+ 
+    .page-content { flex: 1; overflow-y: auto; padding: 24px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 700; color: #1a1f2e; }
+    .page-header p { font-size: 0.85rem; color: #888; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn-outline-g { border: 1.5px solid var(--accent-color); color: var(--accent-color); background: #fff; border-radius: 8px; padding: 8px 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-g { background: var(--accent-color); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-red { background: #e74c3c; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+ 
+    /* LIVE BADGE */
+    .live-badge { display: flex; align-items: center; gap: 6px; background: #fce4ec; color: #c62828; border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #e74c3c; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.5; transform:scale(1.3); } }
+ 
+    /* STAT CARDS */
+    .stat-cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 20px; }
+    .stat-card { border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+    .stat-card.green  { background: linear-gradient(135deg,#27ae60,#2ecc71); }
+    .stat-card.red    { background: linear-gradient(135deg,#e74c3c,#ff6b6b); }
+    .stat-card.blue   { background: linear-gradient(135deg,#2980b9,#3498db); }
+    .stat-card.orange { background: linear-gradient(135deg,#e67e22,#f39c12); }
+    .stat-card .label { font-size: 0.78rem; opacity: 0.9; margin-bottom: 4px; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 700; }
+    .stat-card .icon-circle { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+ 
+    /* CAMERA GRID */
+    .monitor-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; margin-bottom: 20px; }
+ 
+    .camera-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+ 
+    .camera-feed {
+      background: #1a1f2e;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16/10;
+      cursor: pointer;
+    }
+ 
+    .camera-feed.main-feed {
+      grid-column: span 2;
+      aspect-ratio: 16/7;
+    }
+ 
+    .camera-feed .feed-scene {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    /* Simulated camera scenes */
+    .scene-street { background: linear-gradient(180deg,#1a2a1a 0%,#2d3d2d 40%,#1a2510 100%); }
+    .scene-park   { background: linear-gradient(180deg,#0d1f0d 0%,#1a3320 50%,#0f1e0a 100%); }
+    .scene-road   { background: linear-gradient(180deg,#111 0%,#1a1a1a 50%,#222 100%); }
+    .scene-zone   { background: linear-gradient(180deg,#1a1520 0%,#2a2030 50%,#0f0d15 100%); }
+ 
+    .road-line { position: absolute; bottom: 0; left: 0; right: 0; height: 30%; background: #222; }
+    .road-marking { position: absolute; bottom: 12%; left: 45%; width: 10%; height: 4px; background: rgba(255,255,200,0.4); border-radius: 2px; }
+ 
+    .detection-box-cam {
+      position: absolute;
+      border: 2px solid #e74c3c;
+      border-radius: 3px;
+    }
+    .detection-label-cam {
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      background: #e74c3c;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 0 0 3px 0;
+      white-space: nowrap;
+    }
+ 
+    .cam-overlay-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 8px 10px;
+      background: linear-gradient(180deg,rgba(0,0,0,0.6),transparent);
+    }
+ 
+    .cam-name { font-size: 0.72rem; font-weight: 600; color: #fff; }
+    .cam-location { font-size: 0.62rem; color: rgba(255,255,255,0.7); }
+ 
+    .cam-status-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .cam-live    { background: #e74c3c; color: #fff; }
+    .cam-offline { background: #555; color: #ccc; }
+ 
+    .cam-overlay-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: linear-gradient(0deg,rgba(0,0,0,0.7),transparent);
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.7);
+    }
+ 
+    .cam-timestamp { display: flex; align-items: center; gap: 4px; }
+    .rec-dot { width: 6px; height: 6px; border-radius: 50%; background: #e74c3c; animation: pulse 1s infinite; }
+ 
+    /* SCAN LINE ANIMATION */
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(40,167,69,0.6), transparent);
+      animation: scan 3s linear infinite;
+    }
+    @keyframes scan { 0%{ top:0; } 100%{ top:100%; } }
+ 
+    /* RIGHT PANEL */
+    .right-panel { display: flex; flex-direction: column; gap: 14px; }
+ 
+    .alert-card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .alert-card h6 { font-size: 0.88rem; font-weight: 700; color: #1a1f2e; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .alert-count { background: #e74c3c; color: #fff; font-size: 0.68rem; padding: 1px 7px; border-radius: 10px; }
+ 
+    .alert-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+    .alert-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .alert-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+    .alert-high   { background: #fce4ec; }
+    .alert-medium { background: #fff8e1; }
+    .alert-low    { background: #e8f5e9; }
+    .alert-info { flex: 1; }
+    .alert-title { font-size: 0.78rem; font-weight: 600; color: #222; }
+    .alert-sub { font-size: 0.68rem; color: #aaa; margin-top: 1px; }
+    .alert-time { font-size: 0.65rem; color: #aaa; white-space: nowrap; }
+ 
+    .camera-list-card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .camera-list-card h6 { font-size: 0.88rem; font-weight: 700; color: #1a1f2e; margin-bottom: 12px; }
+    .cam-list-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+    .cam-list-item:last-child { border-bottom: none; }
+    .cam-thumb { width: 44px; height: 32px; border-radius: 6px; background: #1a1f2e; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .cam-list-info { flex: 1; }
+    .cam-list-name { font-size: 0.78rem; font-weight: 600; color: #222; }
+    .cam-list-loc  { font-size: 0.67rem; color: #aaa; }
+    .cam-online-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-g { background: #28a745; }
+    .dot-r { background: #e74c3c; }
+    .dot-y { background: #f39c12; }
+
+    /* ===== AI Detection Integration Point — Step 2: camera selection +
+       Incident creation wired in handleAiImageSelect()/runAIDetection()/
+       renderDetectionResult() below. New rules only, nothing above this
+       block was touched. ===== */
+    .ai-integration-card { margin-top: 16px; }
+    .ai-integration-card .badge-not-connected { display:inline-block; background:#fff3cd; color:#856404; font-size:0.68rem; font-weight:700; padding:2px 10px; border-radius:12px; margin-left:8px; }
+    .ai-integration-card .badge-connected { display:inline-block; background:#d4edda; color:#155724; font-size:0.68rem; font-weight:700; padding:2px 10px; border-radius:12px; margin-left:8px; }
+    .ai-upload-row { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-top:12px; }
+    .ai-upload-box { flex:1; min-width:220px; }
+    .ai-upload-box input[type="file"] { font-size:0.8rem; }
+    .ai-upload-box select { font-size:0.8rem; width:100%; padding:6px 8px; border-radius:6px; border:1px solid #ddd; margin-bottom:10px; }
+    .ai-preview-thumb { width:160px; height:110px; border-radius:8px; background:#f4f6f9; border:1.5px dashed #ddd; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:0.7rem; color:#aaa; text-align:center; padding:6px; }
+    .ai-preview-thumb img { width:100%; height:100%; object-fit:cover; }
+    .ai-detection-status { flex:1.4; min-width:220px; background:#f9f9f9; border-radius:8px; padding:12px; font-size:0.78rem; color:#666; line-height:1.5; }
+    .simulated-feed-label { font-size:0.58rem; color:rgba(255,255,255,0.55); margin-top:1px; }
+  </style>
+  <!-- Shared appearance CSS (accent variable + dark-mode overrides for all pages) -->
+  <th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>
+</head>
+<body>
+
+<!-- Shared appearance init script — applies saved theme/accent immediately
+     on load, before the rest of the page finishes parsing, avoiding a
+     flash of the wrong theme. Reuses ${theme}/${accentColor}, supplied on
+     every page by GlobalAppearanceModelAdvice. -->
+<th:block th:replace="~{fragments/theme :: themeScript}"></th:block>
+ 
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div class="brand-text">
+      <div class="title">CleanGuard AI</div>
+      <div class="subtitle" th:text="#{app.subtitle}">AI Waste Monitoring System</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">👩</div>
+    <div class="user-info">
+      <div class="name" th:text="${userName}">Admin User</div>
+      <div class="user-status"><span class="status-dot"></span> <span th:text="#{sidebar.status.online}">Online</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section-label" th:text="#{sidebar.section.mainMenu}">Main Menu</div>
+  <ul class="sidebar-nav">
+    <li><a th:href="@{/dashboard}"><i class="bi bi-grid-1x2-fill"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li><a th:href="@{/monitoring}" class="active"><i class="bi bi-camera-video"></i> <span th:text="#{nav.monitoring}">Live Monitoring</span></a></li>
+    <li><a th:href="@{/incidents}"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{nav.incidents}">Incidents</span></a></li>
+    <li><a th:href="@{/analytics}"><i class="bi bi-bar-chart-line"></i> <span th:text="#{nav.analytics}">Analytics</span></a></li>
+    <li><a th:href="@{/reports}"><i class="bi bi-file-earmark-text"></i> <span th:text="#{nav.reports}">Reports</span></a></li>
+    <li><a th:href="@{/users}"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a></li>
+    <li><a th:href="@{/notifications}"><i class="bi bi-bell"></i> <span th:text="#{nav.notifications}">Notifications</span></a></li>
+    <li><a th:href="@{/profile}"><i class="bi bi-person"></i> <span th:text="#{nav.profile}">Profile</span></a></li>
+    <li><a th:href="@{/settings}"><i class="bi bi-gear"></i> <span th:text="#{nav.settings}">Settings</span></a></li>
+    <li><a th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> <span th:text="#{nav.logout}">Logout</span></a></li>
+  </ul>
+  <div class="sidebar-promo">
+    <div style="font-size:2rem;">🏙️</div>
+    <p th:text="#{sidebar.promo.title}">Make Our City</p>
+    <div class="promo-highlight" th:text="#{sidebar.promo.highlight}">Clean &amp; Green 🌿</div>
+  </div>
+</aside>
+ 
+<!-- MAIN -->
+<div class="main-wrapper">
+  <div class="topbar">
+    <i class="bi bi-list" id="monitoringSidebarToggle" style="font-size:1.3rem;color:#555;cursor:pointer;" onclick="toggleSidebar()"></i>
+    <div class="search-bar">
+      <i class="bi bi-search" style="color:#aaa;"></i>
+      <input type="text" id="cameraSearchInput" oninput="filterCameras()" th:placeholder="#{monitoring.search.placeholder}" placeholder="Search camera feeds...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-bell"></i><span class="badge-dot badge-red" th:text="${unreadNotificationCount}">5</span></div>
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-envelope"></i><span class="badge-dot badge-green" th:text="${unreadNotificationCount}">3</span></div>
+      <div class="topbar-user" onclick="window.location.href='/profile'">
+        <div class="av">👩</div>
+        <div><div class="uname" th:text="${userName}">Admin User</div><div class="urole" th:text="#{common.role.administrator}">Administrator</div></div>
+        <i class="bi bi-chevron-down" style="font-size:0.75rem;color:#888;"></i>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="page-content">
+    <div class="page-header">
+      <div>
+        <h2 th:text="#{monitoring.title}">Live Monitoring</h2>
+        <p th:text="#{monitoring.subtitle}">Real-time AI-powered camera surveillance across all zones.</p>
+      </div>
+      <div class="header-actions">
+        <div class="live-badge" id="liveBadge" onclick="toggleLiveMode()" style="cursor:pointer;"><span class="live-dot" id="liveDot"></span> <span id="liveBadgeText" th:text="#{monitoring.live.live}">LIVE</span></div>
+        <button class="btn-outline-g" id="gridViewBtn" onclick="toggleGridView()"><i class="bi bi-grid-3x3"></i> <span th:text="#{monitoring.gridView}">Grid View</span></button>
+        <button class="btn-red" id="recordAllBtn" disabled th:title="#{monitoring.recordAll.title}" title="Coming Soon — recording backend is not available yet" style="opacity:0.55;cursor:not-allowed;"><i class="bi bi-record-circle"></i> <span th:text="#{monitoring.recordAll}">Record All</span></button>
+      </div>
+    </div>
+ 
+    <!-- Stat Cards — REAL DATA FROM MYSQL -->
+    <div class="stat-cards">
+      <div class="stat-card green">
+        <div><div class="label" th:text="#{dashboard.stat.activeCameras.label}">Active Cameras</div><div class="value" th:text="${activeCameras}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-camera-video"></i></div>
+      </div>
+      <div class="stat-card red">
+        <div><div class="label" th:text="#{monitoring.stat.liveAlerts}">Live Alerts</div><div class="value" th:text="${#lists.size(liveAlerts)}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-exclamation-triangle"></i></div>
+      </div>
+      <div class="stat-card blue">
+        <div><div class="label" th:text="#{monitoring.stat.detectionsToday}">Detections Today</div><div class="value" th:text="${detectionsToday}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-cpu"></i></div>
+      </div>
+      <div class="stat-card orange">
+        <div><div class="label" th:text="#{monitoring.stat.offlineCameras}">Offline Cameras</div><div class="value" th:text="${offlineCameras}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-camera-video-off"></i></div>
+      </div>
+    </div>
+ 
+    <!-- Monitor Layout -->
+    <div class="monitor-layout">
+ 
+      <!-- Camera Grid — REAL DATA FROM MYSQL -->
+      <div class="camera-grid" id="cameraGrid">
+
+        <div class="camera-feed"
+             th:each="cam, camStat : ${cameras}"
+             th:classappend="${camStat.first} ? 'main-feed' : ''"
+             th:data-id="${cam.cameraId}"
+             th:data-name="${cam.cameraName}"
+             th:data-location="${cam.location}"
+             th:data-zone="${cam.zone}">
+
+          <div th:if="${cam.status != 'OFFLINE'}" class="feed-scene"
+               th:classappend="${camStat.index % 4 == 0} ? 'scene-street' : (${camStat.index % 4 == 1} ? 'scene-park' : (${camStat.index % 4 == 2} ? 'scene-road' : 'scene-zone'))">
+            <div class="scan-line"></div>
+          </div>
+
+          <div th:if="${cam.status == 'OFFLINE'}" style="width:100%;height:100%;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+            <i class="bi bi-camera-video-off" style="font-size:2rem;color:#555;"></i>
+            <div style="font-size:0.75rem;color:#555;font-weight:600;" th:text="#{monitoring.camera.offline}">Camera Offline</div>
+            <div style="font-size:0.65rem;color:#444;" th:text="#{monitoring.camera.connectionLost}">Connection Lost</div>
+          </div>
+
+          <div class="cam-overlay-top">
+            <div>
+              <div class="cam-name" th:text="'📍 ' + ${cam.cameraId} + ' — ' + ${cam.cameraName}">CAM</div>
+              <div class="cam-location" th:text="${cam.location} + (${cam.zone} != null ? ' • ' + ${cam.zone} : '')">Location</div>
+              <!-- Honest disclosure: this preview is a CSS-simulated scene, not a
+                   real CCTV/RTSP stream. No real stream source exists in the
+                   project — see Part 2E of the audit. Additive label only, does
+                   not alter the existing LIVE/OFFLINE status badge. -->
+              <div class="simulated-feed-label" th:if="${cam.status != 'OFFLINE'}" th:text="#{monitoring.camera.simulatedPreview}">Simulated Preview — Live Stream Not Connected</div>
+            </div>
+            <span class="cam-status-badge"
+                  th:classappend="${cam.status == 'OFFLINE'} ? 'cam-offline' : 'cam-live'"
+                  th:text="${cam.status == 'OFFLINE'} ? '● ' + #{monitoring.camera.statusOffline} : '● ' + #{monitoring.camera.statusLive}">● LIVE</span>
+          </div>
+
+          <div th:if="${cam.status != 'OFFLINE'}" class="cam-overlay-bottom">
+            <div class="cam-timestamp">
+              <span class="rec-dot"></span>
+              <span th:text="${cam.lastDetectionAt} != null ? (#{monitoring.camera.lastPrefix} + ' ' + ${cam.lastDetectionAt}) : #{monitoring.camera.noDetectionYet}">--</span>
+            </div>
+            <div th:text="#{monitoring.camera.aiPrefix} + ' ' + (${cam.aiActive} ? #{monitoring.camera.active} : #{monitoring.camera.inactive}) + ' • ' + #{monitoring.camera.fpsPrefix} + ' ' + ${cam.fps}">AI: Active</div>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(cameras)}" style="grid-column: span 2; padding:60px 20px;text-align:center;color:#888;background:#1a1f2e;border-radius:12px;" th:text="#{monitoring.camera.noCamerasDb}">
+          No cameras found in database
+        </div>
+      </div>
+ 
+      <!-- Right Panel -->
+      <div class="right-panel">
+ 
+        <!-- Live Alerts — REAL DATA FROM MYSQL (via existing IncidentService) -->
+        <div class="alert-card">
+          <h6><span th:text="#{monitoring.stat.liveAlerts}">Live Alerts</span> <span class="alert-count" th:text="${#lists.size(liveAlerts)}">0</span></h6>
+
+          <div class="alert-item" th:each="alert : ${liveAlerts}">
+            <div class="alert-icon"
+                 th:classappend="${alert.status == 'PENDING'} ? 'alert-high' : (${alert.status == 'RESOLVED'} ? 'alert-low' : 'alert-medium')"
+                 th:text="${alert.status == 'PENDING'} ? '🚨' : (${alert.status == 'RESOLVED'} ? '✅' : '🟡')">🚨</div>
+            <div class="alert-info">
+              <div class="alert-title" th:text="${alert.wasteType} + ' ' + #{monitoring.alerts.detectedSuffix}">Waste Detected</div>
+              <div class="alert-sub"
+                   th:text="${alert.location} + (${alert.aiConfidence} != null ? (' • ' + ${alert.aiConfidence} + '% confidence') : '')">Location</div>
+            </div>
+            <div class="alert-time" th:text="${alert.date}">--</div>
+          </div>
+
+          <div th:if="${#lists.isEmpty(liveAlerts)}" style="font-size:0.8rem;color:#aaa;padding:8px 0;" th:text="#{monitoring.alerts.none}">
+            No alerts yet
+          </div>
+        </div>
+ 
+        <!-- Camera List — REAL DATA FROM MYSQL -->
+        <div class="camera-list-card" id="cameraListCard">
+          <h6 th:text="#{monitoring.cameraList.title}">All Cameras</h6>
+
+          <div class="cam-list-item"
+               th:each="cam : ${cameras}"
+               th:data-id="${cam.cameraId}"
+               th:data-name="${cam.cameraName}"
+               th:data-location="${cam.location}"
+               th:data-zone="${cam.zone}">
+            <div class="cam-thumb"
+                 th:style="${cam.status == 'OFFLINE'} ? 'background:#2a1a1a;' : ''"
+                 th:text="${cam.status == 'OFFLINE'} ? '📵' : '📷'">📷</div>
+            <div class="cam-list-info">
+              <div class="cam-list-name" th:text="${cam.cameraId} + ' — ' + ${cam.cameraName}">CAM</div>
+              <div class="cam-list-loc" th:text="(${cam.zone} != null ? ${cam.zone} : ${cam.location}) + (${cam.aiActive} ? ' • ' + #{monitoring.cameraList.aiActive} : ' • ' + #{monitoring.cameraList.aiInactive})">Zone</div>
+            </div>
+            <span class="cam-online-dot"
+                  th:classappend="${cam.status == 'ONLINE'} ? 'dot-g' : (${cam.status == 'OFFLINE'} ? 'dot-r' : 'dot-y')"></span>
+          </div>
+
+          <div th:if="${#lists.isEmpty(cameras)}" style="font-size:0.8rem;color:#aaa;padding:8px 0;" th:text="#{monitoring.cameraList.none}">
+            No cameras found
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AI Detection Center — Step 2: camera selection added (reuses
+         the existing ${cameras} model attribute already used by the grid
+         above — no new backend attribute). A qualifying detection
+         (confidence >= configured threshold) creates exactly ONE Incident
+         via the existing IncidentService.saveIncident(...), tied to the
+         selected camera's location. Nothing here writes to MySQL directly
+         from the browser — the Java layer does that. See
+         handleAiImageSelect(), runAIDetection(), renderDetectionResult(),
+         and triggerVoiceAlert() in the script below. ===== -->
+    <div class="alert-card ai-integration-card">
+      <h6><span th:text="#{monitoring.ai.title}">AI Detection Center</span> <span id="aiServiceBadge" class="badge-not-connected" th:text="#{monitoring.ai.notConnected}">AI Service Not Connected</span></h6>
+      <div class="ai-upload-row">
+        <div class="ai-upload-box">
+          <label style="font-size:0.78rem;font-weight:600;color:#555;display:block;margin-bottom:6px;">Select Camera</label>
+          <select id="aiCameraSelect" onchange="handleAiCameraSelect()">
+            <option value="">-- Select Camera --</option>
+            <option th:each="cam : ${cameras}"
+                    th:value="${cam.cameraId}"
+                    th:text="${cam.cameraId + ' — ' + cam.cameraName + ' (' + cam.location + ')'}">
+              CAM — Name (Location)
+            </option>
+          </select>
+
+          <label style="font-size:0.78rem;font-weight:600;color:#555;display:block;margin-bottom:6px;" th:text="#{monitoring.ai.selectImage}">Select Image for Detection</label>
+          <input type="file" id="aiImageInput" accept="image/png, image/jpeg, image/jpg" onchange="handleAiImageSelect(event)">
+          <div style="margin-top:10px;">
+            <button class="btn-g" id="runAiDetectionBtn" onclick="runAIDetection()" disabled
+                    th:title="#{monitoring.ai.runDetection.title}"
+                    title="Select a camera and an image first"
+                    style="opacity:0.55;cursor:not-allowed;">
+              <i class="bi bi-cpu"></i> <span th:text="#{monitoring.ai.runDetection}">Run AI Detection</span>
+            </button>
+          </div>
+        </div>
+        <div class="ai-preview-thumb" id="aiPreviewThumb" th:text="#{monitoring.ai.noImageSelected}">No image selected</div>
+        <div class="ai-detection-status" id="aiDetectionStatus" th:text="#{monitoring.ai.statusPlaceholder}">
+          Detection result will appear here once a real AI/YOLO backend is connected. No detection has been run — this is a placeholder integration point only.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  // Message bundle values needed by JS-generated user-visible text.
+  // Sourced the same way as fragments/theme.html's inline JS block —
+  // via Thymeleaf JavaScript inlining against the existing MessageSource,
+  // no new localization mechanism introduced.
+  const monitoringI18n = {
+    noCamerasFound: /*[[#{monitoring.cameraList.none}]]*/ 'No cameras found',
+    liveText: /*[[#{monitoring.live.live}]]*/ 'LIVE',
+    pausedText: /*[[#{monitoring.live.paused}]]*/ 'PAUSED',
+    noImageSelected: /*[[#{monitoring.ai.noImageSelected}]]*/ 'No image selected',
+    unsupportedFormat: /*[[#{monitoring.ai.unsupportedFormat}]]*/ 'Unsupported format',
+    pleaseSelectImage: /*[[#{monitoring.ai.pleaseSelectImage}]]*/ 'Please select a PNG or JPEG image.',
+    imageSelectedPrefix: /*[[#{monitoring.ai.imageSelectedPrefix}]]*/ 'Image selected:',
+    imageSelectedSuffix: /*[[#{monitoring.ai.imageSelectedSuffix}]]*/ '. Ready to run AI detection.',
+    detectionNotConnected: /*[[#{monitoring.ai.detectionNotConnected}]]*/ 'AI detection service is not connected. No real YOLO/AI backend endpoint exists in the current project — this is a placeholder for future integration.'
+  };
+
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.display = (sidebar.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  // Matches against the camera's actual VISIBLE text (name, location, zone,
+  // ID are all already printed on screen inside .cam-name / .cam-location
+  // for grid tiles and .cam-list-name / .cam-list-loc for the list).
+  // Reading directly from rendered text guarantees search results always
+  // match what the user can see — no separate data-* copy to fall out of sync.
+  function cameraMatches(el, keyword) {
+    if (keyword === '') return true;
+    const text = (el.textContent || '').toLowerCase();
+    return text.includes(keyword);
+  }
+
+  // Works for any number of camera cards rendered by th:each — no fixed
+  // count assumed, purely DOM-driven filtering.
+  function filterContainer(containerId, itemSelector, emptyMsgId, keyword, isGrid) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const items = container.querySelectorAll(itemSelector);
+    let visibleCount = 0;
+
+    items.forEach(function (el) {
+      const match = cameraMatches(el, keyword);
+      el.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+
+    let emptyMsg = document.getElementById(emptyMsgId);
+    if (visibleCount === 0 && items.length > 0) {
+      if (!emptyMsg) {
+        emptyMsg = document.createElement('div');
+        emptyMsg.id = emptyMsgId;
+        emptyMsg.style.cssText = isGrid
+          ? 'grid-column: span 2; padding:40px 20px;text-align:center;color:#888;background:#1a1f2e;border-radius:12px;'
+          : 'font-size:0.8rem;color:#aaa;padding:8px 0;';
+        emptyMsg.textContent = monitoringI18n.noCamerasFound;
+        container.appendChild(emptyMsg);
+      }
+      emptyMsg.style.display = '';
+    } else if (emptyMsg) {
+      emptyMsg.style.display = 'none';
+    }
+  }
+
+  function filterCameras() {
+    const keyword = document.getElementById('cameraSearchInput').value.trim().toLowerCase();
+    filterContainer('cameraGrid', '.camera-feed', 'cameraGridEmptyMsg', keyword, true);
+    filterContainer('cameraListCard', '.cam-list-item', 'cameraListEmptyMsg', keyword, false);
+  }
+
+  // ===== 1. LIVE badge toggle — purely visual, inline-style only, no
+  // ===== stylesheet changes, no backend call. ===== 
+  let isLiveMode = true;
+  function toggleLiveMode() {
+    isLiveMode = !isLiveMode;
+    const dot = document.getElementById('liveDot');
+    const text = document.getElementById('liveBadgeText');
+    const badge = document.getElementById('liveBadge');
+    if (isLiveMode) {
+      dot.style.animation = '';
+      dot.style.background = '';
+      badge.style.background = '';
+      badge.style.color = '';
+      text.textContent = monitoringI18n.liveText;
+    } else {
+      dot.style.animation = 'none';
+      dot.style.background = '#999';
+      badge.style.background = '#eee';
+      badge.style.color = '#777';
+      text.textContent = monitoringI18n.pausedText;
+    }
+  }
+
+  // ===== 2. Grid View toggle — switches the existing camera-feed tiles
+  // ===== between the current "featured" layout (first camera enlarged,
+  // ===== via the existing .main-feed CSS class already in the stylesheet)
+  // ===== and a uniform grid where every tile is equal size. Achieved with
+  // ===== inline style overrides only (higher specificity than the .main-feed
+  // ===== class), so the stylesheet itself is never touched and reverting
+  // ===== (clearing the inline styles) restores the exact original layout.
+  // ===== Accent color for the active-state highlight is read live from the
+  // ===== shared --accent-color CSS variable (set by fragments/theme.html)
+  // ===== instead of a hardcoded hex value, so it stays in sync with
+  // ===== whatever accent color is selected in Settings. =====
+  let isFeaturedView = true;
+  function toggleGridView() {
+    isFeaturedView = !isFeaturedView;
+    const btn = document.getElementById('gridViewBtn');
+    const feeds = document.querySelectorAll('.camera-feed');
+    feeds.forEach(function (feed) {
+      if (isFeaturedView) {
+        // Clear overrides -> existing .main-feed class (if present) applies
+        // again exactly as before, unchanged.
+        feed.style.gridColumn = '';
+        feed.style.aspectRatio = '';
+      } else {
+        // Uniform grid: every tile equal size, no enlarged main feed.
+        feed.style.gridColumn = 'auto';
+        feed.style.aspectRatio = '16/10';
+      }
+    });
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#28a745';
+    btn.style.background = isFeaturedView ? '' : accent;
+    btn.style.color = isFeaturedView ? '' : '#fff';
+  }
+
+  // ===== 3. Record All — intentionally left disabled (see the disabled
+  // ===== attribute + title tooltip on the button itself). No recording
+  // ===== backend exists, so no click handler is attached and no fake
+  // ===== stream/recording behavior is simulated. =====
+
+  // =====================================================================
+  // STEP 2 — YOLO Detection -> Incident Creation.
+  // The Run button is enabled only once BOTH a camera and a valid image
+  // are selected. A single POST to /monitoring/detect now sends cameraId
+  // alongside the image; the server decides whether an Incident is created
+  // and reports that back — the browser never creates an Incident itself.
+  // =====================================================================
+
+  function getAiRunReadiness() {
+    const cameraSelect = document.getElementById('aiCameraSelect');
+    const input = document.getElementById('aiImageInput');
+    const hasCamera = !!(cameraSelect && cameraSelect.value);
+    const hasImage = !!(input && input.files && input.files[0]);
+    return { hasCamera: hasCamera, hasImage: hasImage };
+  }
+
+  function refreshRunButtonState() {
+    const runBtn = document.getElementById('runAiDetectionBtn');
+    const readiness = getAiRunReadiness();
+
+    if (readiness.hasCamera && readiness.hasImage) {
+      runBtn.disabled = false;
+      runBtn.style.opacity = '';
+      runBtn.style.cursor = '';
+      runBtn.title = '';
+    } else {
+      runBtn.disabled = true;
+      runBtn.style.opacity = '0.55';
+      runBtn.style.cursor = 'not-allowed';
+      runBtn.title = 'Select a camera and an image first';
+    }
+  }
+
+  // ----- A1. Camera selection (new for Step 2) -----
+  function handleAiCameraSelect() {
+    refreshRunButtonState();
+  }
+
+  // ----- A2. Image Upload (local preview + re-checks Run readiness) -----
+  function handleAiImageSelect(event) {
+    const file = event.target.files && event.target.files[0];
+    const thumb = document.getElementById('aiPreviewThumb');
+    const status = document.getElementById('aiDetectionStatus');
+
+    if (!file) {
+      thumb.innerHTML = monitoringI18n.noImageSelected;
+      refreshRunButtonState();
+      return;
+    }
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+    if (allowedTypes.indexOf(file.type) === -1) {
+      thumb.innerHTML = monitoringI18n.unsupportedFormat;
+      status.textContent = monitoringI18n.pleaseSelectImage;
+      event.target.value = '';
+      refreshRunButtonState();
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      thumb.innerHTML = '<img src="' + e.target.result + '" alt="Selected image preview">';
+    };
+    reader.readAsDataURL(file);
+
+    status.textContent = monitoringI18n.imageSelectedPrefix + ' ' + file.name + monitoringI18n.imageSelectedSuffix;
+    refreshRunButtonState();
+  }
+
+  // ----- Badge state: reflects the actual outcome of the last
+  // /monitoring/detect call. Starts as "not connected" (existing default
+  // markup) and only flips to "connected" after a real successful
+  // response; reverts on any failure. No other UI is touched. -----
+  function updateAiServiceBadge(connected) {
+    const badge = document.getElementById('aiServiceBadge');
+    if (!badge) return;
+    if (connected) {
+      badge.classList.remove('badge-not-connected');
+      badge.classList.add('badge-connected');
+      badge.textContent = 'AI Service Connected';
+    } else {
+      badge.classList.remove('badge-connected');
+      badge.classList.add('badge-not-connected');
+      badge.textContent = 'AI Service Not Connected';
+    }
+  }
+
+  // ----- B. AI / YOLO Detection + Incident creation — real call to the
+  // existing MonitoringController endpoint (/monitoring/detect), now sending
+  // both the image and the selected camera's cameraId. -----
+  function runAIDetection() {
+    const cameraSelect = document.getElementById('aiCameraSelect');
+    const input = document.getElementById('aiImageInput');
+    const status = document.getElementById('aiDetectionStatus');
+    const runBtn = document.getElementById('runAiDetectionBtn');
+
+    const cameraId = cameraSelect && cameraSelect.value;
+    const file = input.files && input.files[0];
+
+    if (!cameraId) {
+      status.textContent = 'Please select a camera first.';
+      return;
+    }
+    if (!file) {
+      status.textContent = monitoringI18n.noImageSelected;
+      return;
+    }
+
+    status.textContent = 'Running AI detection…';
+    runBtn.disabled = true;
+
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('cameraId', cameraId);
+
+    fetch('/monitoring/detect', {
+      method: 'POST',
+      body: formData
+    })
+      .then(function (response) {
+        return response.json()
+          .catch(function () { return { status: 'error', message: 'Invalid response from server.' }; })
+          .then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+      })
+      .then(function (result) {
+        refreshRunButtonState();
+
+        if (!result.ok || result.data.status !== 'success') {
+          const message = (result.data && result.data.message)
+            ? result.data.message
+            : 'Detection failed.';
+          status.textContent = 'Detection failed — ' + message;
+          updateAiServiceBadge(false);
+          return;
+        }
+
+        updateAiServiceBadge(true);
+        renderDetectionResult(result.data);
+      })
+      .catch(function (err) {
+        refreshRunButtonState();
+        status.textContent = 'Detection failed — could not reach the server.';
+        updateAiServiceBadge(false);
+        console.error('AI detection request failed:', err);
+      });
+  }
+
+  // ----- B1. Render the detection result AND the incident-creation outcome
+  // reported by the server (incidentCreated / incidentId / incidentMessage,
+  // appended by MonitoringService alongside the original YOLO fields). -----
+  function renderDetectionResult(data) {
+    const status = document.getElementById('aiDetectionStatus');
+    const detections = Array.isArray(data.detections) ? data.detections : [];
+
+    const lines = detections.map(function (d) {
+      const label = d.class || 'object';
+      const confidence = Number(d.confidence);
+      const confidencePct = Number.isFinite(confidence)
+        ? (confidence * 100).toFixed(1) + '%'
+        : 'n/a';
+      const bboxText = Array.isArray(d.bbox) && d.bbox.length === 4
+        ? ' [' + d.bbox.join(', ') + ']'
+        : '';
+      return label + ' — ' + confidencePct + bboxText;
+    });
+
+    const detectionSummary = detections.length > 0
+      ? 'Detections (' + detections.length + '): ' + lines.join(' | ')
+      : 'No objects detected.';
+
+    const incidentMessage = data.incidentMessage || (data.incidentCreated
+      ? 'Incident created.'
+      : 'No incident created.');
+
+    status.textContent = detectionSummary + '\n' + incidentMessage;
+
+    if (data.incidentCreated) {
+      triggerVoiceAlert('CleanGuard AI alert. ' + incidentMessage);
+    }
+  }
+
+  // ----- C. Voice Alert — now wired: called from renderDetectionResult()
+  // above only when the server confirms an Incident was actually created,
+  // never on every detection call. -----
+  function triggerVoiceAlert(message) {
+    if (!('speechSynthesis' in window)) {
+      console.warn('Speech Synthesis API not supported in this browser.');
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+</script>
+</body>
+</html>

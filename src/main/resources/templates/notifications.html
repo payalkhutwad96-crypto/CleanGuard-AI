@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title th:text="#{notifications.browserTitle}">Notifications - CleanGuard AI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+ 
+/* SIDEBAR */
+.sidebar { width: 230px; min-width: 230px; background: #1a1f2e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+.sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.brand-icon { width: 42px; height: 42px; background: #28a745; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.brand-text .title { font-size: 1rem; font-weight: 700; color: #fff; }
+.brand-text .subtitle { font-size: 0.65rem; color: #aab; }
+.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; border: 2px solid #28a745; flex-shrink: 0; }
+.user-info .name { font-size: 0.9rem; font-weight: 600; color: #fff; }
+.user-status { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #aab; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a745; }
+.sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 16px 6px; }
+.sidebar-nav { list-style: none; padding: 0 8px; }
+.sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #aab; text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; position: relative; }
+.sidebar-nav li a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+/* .sidebar-nav li a.active is now centralized in fragments/theme.html (uses var(--accent-color)) — do not redefine here. */
+.sidebar-nav li a i { font-size: 1rem; width: 18px; }
+.nav-count { margin-left: auto; background: #e74c3c; color: #fff; font-size: 0.65rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+.sidebar-promo { margin: 16px; background: linear-gradient(135deg,#1a3c2e,#0f5132); border-radius: 12px; padding: 16px; text-align: center; margin-top: auto; }
+.sidebar-promo p { font-size: 0.8rem; color: #cde; margin-bottom: 4px; }
+.sidebar-promo .promo-highlight { font-size: 1rem; font-weight: 700; color: #5bde8e; }
+ 
+/* MAIN */
+.main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { background: #fff; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; padding: 0 24px; height: 60px; gap: 16px; flex-shrink: 0; }
+.search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f4f6f9; border-radius: 8px; padding: 7px 14px; gap: 8px; }
+.search-bar input { border: none; background: transparent; outline: none; font-size: 0.88rem; color: #555; width: 100%; }
+.topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #f4f6f9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; color: #555; }
+.badge-dot { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+.badge-red { background: #e74c3c; } .badge-green { background: #28a745; }
+.topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.topbar-user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; }
+.topbar-user .uname { font-size: 0.88rem; font-weight: 600; color: #222; }
+.topbar-user .urole { font-size: 0.72rem; color: #888; }
+ 
+.page-content { flex: 1; overflow-y: auto; padding: 24px; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.page-header h2 { font-size: 1.4rem; font-weight: 700; color: #1a1f2e; }
+.page-header p { font-size: 0.85rem; color: #888; }
+.header-actions { display: flex; gap: 10px; }
+.btn-outline-g { border: 1.5px solid #28a745; color: #28a745; background: #fff; border-radius: 8px; padding: 8px 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.btn-outline-g:hover { background: #f0faf3; }
+.btn-g { background: #28a745; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+ 
+/* LAYOUT */
+.notif-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+ 
+/* TAB / FILTER BAR */
+.filter-bar { background: #fff; border-radius: 12px; padding: 12px 16px; display: flex; gap: 8px; align-items: center; margin-bottom: 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); flex-wrap: wrap; }
+.tab-btn { padding: 7px 16px; border-radius: 8px; border: 1.5px solid #e0e0e0; background: #fff; font-size: 0.8rem; font-weight: 600; color: #666; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+.tab-btn.active { background: #28a745; border-color: #28a745; color: #fff; }
+.tab-btn:hover:not(.active) { border-color: #28a745; color: #28a745; }
+.tab-count { background: rgba(0,0,0,0.08); padding: 1px 7px; border-radius: 10px; font-size: 0.68rem; }
+.tab-btn.active .tab-count { background: rgba(255,255,255,0.25); }
+.filter-sep { flex: 1; }
+ 
+/* NOTIFICATION LIST */
+.notif-list-card { background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+ 
+.notif-day-label { font-size: 0.72rem; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 14px 8px; }
+ 
+.notif-item { display: flex; gap: 14px; padding: 14px; border-radius: 10px; cursor: pointer; transition: background 0.2s; position: relative; }
+.notif-item:hover { background: #f9fef9; }
+.notif-item.unread { background: #f0faf3; }
+.notif-item.unread:hover { background: #e8f5e9; }
+ 
+.notif-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.ni-critical { background: #fce4ec; }
+.ni-warning  { background: #fff3cd; }
+.ni-success  { background: #e8f5e9; }
+.ni-info     { background: #e3f2fd; }
+.ni-system   { background: #f3e5f5; }
+ 
+.notif-body { flex: 1; min-width: 0; }
+.notif-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.notif-title { font-size: 0.85rem; font-weight: 700; color: #1a1f2e; }
+.notif-time { font-size: 0.7rem; color: #aaa; white-space: nowrap; flex-shrink: 0; }
+.notif-desc { font-size: 0.78rem; color: #777; margin-top: 3px; line-height: 1.4; }
+.notif-meta-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.notif-tag { font-size: 0.68rem; font-weight: 600; padding: 2px 9px; border-radius: 12px; }
+.tag-critical { background: #fce4ec; color: #b71c1c; }
+.tag-warning  { background: #fff3cd; color: #856404; }
+.tag-success  { background: #d1e7dd; color: #0a3622; }
+.tag-info     { background: #cff4fc; color: #055160; }
+.tag-system   { background: #f3e5f5; color: #6a1b9a; }
+ 
+.unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #28a745; position: absolute; top: 18px; right: 14px; }
+ 
+.notif-action-link { font-size: 0.74rem; color: #28a745; font-weight: 600; text-decoration: none; }
+.notif-action-link:hover { text-decoration: underline; }
+ 
+.notif-divider { height: 1px; background: #f5f5f5; margin: 2px 14px; }
+ 
+/* SIDE PANEL */
+.side-panel { display: flex; flex-direction: column; gap: 14px; }
+ 
+.summary-card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.summary-card h6 { font-size: 0.88rem; font-weight: 700; color: #1a1f2e; margin-bottom: 14px; }
+.summary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f5f5f5; font-size: 0.8rem; }
+.summary-row:last-child { border-bottom: none; }
+.summary-row .s-label { display: flex; align-items: center; gap: 8px; color: #555; }
+.summary-row .s-dot { width: 9px; height: 9px; border-radius: 50%; }
+.summary-row .s-val { font-weight: 700; color: #222; }
+ 
+.pref-card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.pref-card h6 { font-size: 0.88rem; font-weight: 700; color: #1a1f2e; margin-bottom: 4px; }
+.pref-card .pref-sub { font-size: 0.72rem; color: #aaa; margin-bottom: 14px; }
+.pref-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f5f5f5; }
+.pref-row:last-child { border-bottom: none; }
+.pref-row .p-title { font-size: 0.78rem; font-weight: 600; color: #333; }
+ 
+.switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider-round { position: absolute; cursor: pointer; inset: 0; background: #ddd; transition: 0.3s; border-radius: 30px; }
+.slider-round::before { content: ''; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; transition: 0.3s; border-radius: 50%; }
+.switch input:checked + .slider-round { background: #28a745; }
+.switch input:checked + .slider-round::before { transform: translateX(18px); }
+ 
+.manage-link { display: block; text-align: center; margin-top: 14px; font-size: 0.78rem; color: #28a745; font-weight: 600; text-decoration: none; }
+.manage-link:hover { text-decoration: underline; }
+ 
+.empty-state { text-align: center; padding: 60px 20px; color: #bbb; }
+.empty-state i { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+</style>
+<!-- Shared appearance CSS (accent variable + dark-mode overrides for all pages) -->
+<th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>
+</head>
+<body>
+
+<!-- Shared appearance init script — applies saved theme/accent immediately
+     on load, before the rest of the page finishes parsing. ${theme}/
+     ${accentColor} are supplied on every page by GlobalAppearanceModelAdvice. -->
+<th:block th:replace="~{fragments/theme :: themeScript}"></th:block>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div class="brand-text">
+      <div class="title">CleanGuard AI</div>
+      <div class="subtitle" th:text="#{app.subtitle}">AI Waste Monitoring System</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">👤</div>
+    <div class="user-info">
+      <div class="name" th:text="${userName}">Admin User</div>
+      <div class="user-status"><span class="status-dot"></span> <span th:text="#{sidebar.status.online}">Online</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section-label" th:text="#{sidebar.section.mainMenu}">Main Menu</div>
+  <ul class="sidebar-nav">
+    <li><a th:href="@{/dashboard}"><i class="bi bi-grid-1x2-fill"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li><a th:href="@{/monitoring}"><i class="bi bi-camera-video"></i> <span th:text="#{nav.monitoring}">Live Monitoring</span></a></li>
+    <li><a th:href="@{/incidents}"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{nav.incidents}">Incidents</span></a></li>
+    <li><a th:href="@{/analytics}"><i class="bi bi-bar-chart-line"></i> <span th:text="#{nav.analytics}">Analytics</span></a></li>
+    <li><a th:href="@{/reports}"><i class="bi bi-file-earmark-text"></i> <span th:text="#{nav.reports}">Reports</span></a></li>
+    <li><a th:href="@{/users}"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a></li>
+    <li><a th:href="@{/notifications}" class="active"><i class="bi bi-bell"></i> <span th:text="#{nav.notifications}">Notifications</span> <span class="nav-count" th:text="${unreadCount}">9</span></a></li>
+    <li><a th:href="@{/profile}"><i class="bi bi-person"></i> <span th:text="#{nav.profile}">Profile</span></a></li>
+    <li><a th:href="@{/settings}"><i class="bi bi-gear"></i> <span th:text="#{nav.settings}">Settings</span></a></li>
+    <li><a th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> <span th:text="#{nav.logout}">Logout</span></a></li>
+  </ul>
+  <div class="sidebar-promo">
+    <div style="font-size:2rem;">🏙️</div>
+    <p th:text="#{sidebar.promo.title}">Make Our City</p>
+    <div class="promo-highlight" th:text="#{sidebar.promo.highlight}">Clean &amp; Green 🌿</div>
+  </div>
+</aside>
+ 
+<!-- MAIN -->
+<div class="main-wrapper">
+  <div class="topbar">
+    <i class="bi bi-list" style="font-size:1.3rem;color:#555;cursor:pointer;" onclick="toggleSidebar()"></i>
+    <div class="search-bar">
+      <i class="bi bi-search" style="color:#aaa;"></i>
+      <input type="text" id="notifSearchInput" oninput="applyNotificationFilters()" th:placeholder="#{notifications.search.placeholder}" placeholder="Search notifications...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-bell"></i><span class="badge-dot badge-red" th:text="${unreadCount}">9</span></div>
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-envelope"></i><span class="badge-dot badge-green" th:text="${unreadCount}">3</span></div>
+      <div class="topbar-user" onclick="window.location.href='/profile'">
+        <div class="av">👤</div>
+        <div><div class="uname" th:text="${userName}">Admin User</div><div class="urole" th:text="#{common.role.administrator}">Administrator</div></div>
+        <i class="bi bi-chevron-down" style="font-size:0.75rem;color:#888;"></i>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="page-content">
+ 
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h2 th:text="#{notifications.title}">Notifications</h2>
+        <p th:text="#{notifications.subtitle}">Stay updated on incidents, alerts and system activity.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline-g" onclick="markAllAsRead()"><i class="bi bi-check2-all"></i> <span th:text="#{notifications.markAllRead}">Mark All Read</span></button>
+        <!-- Reuses the exact same real /settings route as the "Manage All
+             Preferences →" link already in the side panel below — same
+             existing destination, no new endpoint. -->
+        <button class="btn-g" onclick="window.location.href='/settings'"><i class="bi bi-gear"></i> <span th:text="#{notifications.preferences}">Preferences</span></button>
+      </div>
+    </div>
+
+    <!-- FIX (Section 2 — admin-gated delete endpoint): displays the flash
+         error if a non-admin ever reaches /notifications/delete/{id}
+         directly. No delete button exists in this UI today, but the
+         endpoint is live, so the same error-banner pattern already used
+         on the Users page covers it defensively. -->
+    <div th:if="${notificationError}" style="background:#fce4ec;color:#b71c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:0.83rem;font-weight:600;" th:text="${notificationError}"></div>
+ 
+    <div class="notif-layout">
+ 
+      <!-- LEFT: Notification List -->
+      <div>
+        <!-- Filter Tabs — All/Unread always shown; type tabs generated dynamically from real data -->
+        <div class="filter-bar">
+          <button class="tab-btn active" onclick="setTab(this,'ALL')"><span th:text="#{notifications.tab.all}">All</span> <span class="tab-count" th:text="${totalCount}">9</span></button>
+          <button class="tab-btn" onclick="setTab(this,'UNREAD')"><span th:text="#{notifications.tab.unread}">Unread</span> <span class="tab-count" th:text="${unreadCount}">5</span></button>
+          <button class="tab-btn" th:each="t : ${typeTabs}" th:attr="onclick=|setTab(this,'${t.type}')|">
+            <span th:text="${t.icon}">🚨</span><span
+                  th:text="${t.type == 'CRITICAL'} ? #{notifications.type.critical} : (${t.type == 'WARNING'} ? #{notifications.type.warning} : (${t.type == 'SUCCESS'} ? #{notifications.type.success} : (${t.type == 'INFO'} ? #{notifications.type.info} : #{notifications.type.other})))">Critical</span>
+            <span class="tab-count" th:text="${t.count}">2</span>
+          </button>
+        </div>
+ 
+        <!-- List — REAL DATA FROM MYSQL -->
+        <div class="notif-list-card">
+          <div id="notifListBody">
+
+            <th:block th:each="n, nStat : ${notificationsView}">
+
+              <!-- FIX (confirmed audit bug — Section 5): showDayLabel is
+                   now computed once per row in the controller (safe
+                   previous-value comparison during the sort loop) instead
+                   of "nStat.first or n.dayLabel != notificationsView[nStat.index - 1].dayLabel"
+                   here, which relied on SpEL's "or" short-circuiting to
+                   avoid a negative list index on the first row. Same
+                   visual result, no dependency on expression-engine
+                   evaluation order. dayLabel itself is now also resolved
+                   via MessageSource in the controller, so it already
+                   reads "Today"/"Yesterday"/date correctly in the active
+                   language — no template-side translation needed. -->
+              <div class="notif-day-label"
+                   th:if="${n.showDayLabel}"
+                   th:text="${n.dayLabel}">Today</div>
+
+              <div class="notif-item"
+                   th:classappend="${n.isRead} ? '' : 'unread'"
+                   th:attr="data-type=${n.type},data-read=${n.isRead}"
+                   th:onclick="'markAsRead(' + ${n.id} + ')'">
+                <div class="notif-icon" th:classappend="${n.iconClass}" th:text="${n.iconEmoji}">🚨</div>
+                <div class="notif-body">
+                  <div class="notif-top-row">
+                    <div class="notif-title" th:text="${n.title}">Title</div>
+                    <div class="notif-time" th:text="${n.timeDisplay}">2 min ago</div>
+                  </div>
+                  <div class="notif-desc" th:text="${n.message}">Message</div>
+                  <div class="notif-meta-row">
+                    <!-- FIX (confirmed audit bug — Section 4/6): tag text
+                         is now derived from the raw n.type constant via a
+                         message-key lookup (same pattern already used for
+                         user.role on the Users page), instead of the
+                         controller's hardcoded-English n.tagLabel. -->
+                    <span class="notif-tag" th:classappend="${n.tagClass}"
+                          th:text="${n.type == 'CRITICAL'} ? #{notifications.type.critical} : (${n.type == 'WARNING'} ? #{notifications.type.warning} : (${n.type == 'SUCCESS'} ? #{notifications.type.success} : (${n.type == 'INFO'} ? #{notifications.type.info} : #{notifications.type.other})))">Critical</span>
+                    <a th:if="${n.incidentId != null}" th:href="@{/incidents}" class="notif-action-link" onclick="event.stopPropagation()" th:text="#{notifications.viewIncident}">View Incident →</a>
+                  </div>
+                </div>
+                <span class="unread-dot" th:if="${!n.isRead}"></span>
+              </div>
+
+              <div class="notif-divider" th:if="${!nStat.last}"></div>
+            </th:block>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(notificationsView)}">
+              <i class="bi bi-bell-slash"></i><span th:text="#{notifications.empty}">No notifications yet</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+ 
+      <!-- RIGHT: Side Panel -->
+      <div class="side-panel">
+ 
+        <!-- Notification Summary — REAL COUNTS, now plain model attributes
+             computed once in the controller from the same typeCounts map
+             the tabs above use, instead of a nested SpEL selection
+             ("typeTabs.?[#this.get('type') == 'CRITICAL']") recomputed
+             four times in the template (confirmed audit issue, Section 6). -->
+        <div class="summary-card">
+          <h6 th:text="#{notifications.summary.title}">Notification Summary</h6>
+          <div class="summary-row">
+            <div class="s-label"><span class="s-dot" style="background:#e74c3c;"></span> <span th:text="#{notifications.summary.critical}">Critical</span></div>
+            <div class="s-val" th:text="${criticalCount}">2</div>
+          </div>
+          <div class="summary-row">
+            <div class="s-label"><span class="s-dot" style="background:#f39c12;"></span> <span th:text="#{notifications.summary.warnings}">Warnings</span></div>
+            <div class="s-val" th:text="${warningCount}">3</div>
+          </div>
+          <div class="summary-row">
+            <div class="s-label"><span class="s-dot" style="background:#28a745;"></span> <span th:text="#{notifications.summary.resolved}">Resolved</span></div>
+            <div class="s-val" th:text="${successCount}">2</div>
+          </div>
+          <div class="summary-row">
+            <div class="s-label"><span class="s-dot" style="background:#9b59b6;"></span> <span th:text="#{notifications.summary.system}">System</span></div>
+            <div class="s-val" th:text="${systemCount}">2</div>
+          </div>
+        </div>
+ 
+        <!-- Preferences — no backend table exists for these; kept as visual-only toggles, not persisted -->
+        <div class="pref-card">
+          <h6 th:text="#{notifications.pref.title}">Quick Preferences</h6>
+          <div class="pref-sub" th:text="#{notifications.pref.subtitle}">Manage what you get notified about</div>
+ 
+          <div class="pref-row">
+            <div class="p-title" th:text="#{notifications.pref.criticalAlerts}">Critical Alerts</div>
+            <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+          </div>
+          <div class="pref-row">
+            <div class="p-title" th:text="#{notifications.pref.newIncidents}">New Incidents</div>
+            <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+          </div>
+          <div class="pref-row">
+            <div class="p-title" th:text="#{notifications.pref.cameraStatus}">Camera Status</div>
+            <label class="switch"><input type="checkbox" checked><span class="slider-round"></span></label>
+          </div>
+          <div class="pref-row">
+            <div class="p-title" th:text="#{notifications.pref.weeklyReports}">Weekly Reports</div>
+            <label class="switch"><input type="checkbox"><span class="slider-round"></span></label>
+          </div>
+          <div class="pref-row">
+            <div class="p-title" th:text="#{notifications.pref.userActivity}">User Activity</div>
+            <label class="switch"><input type="checkbox"><span class="slider-round"></span></label>
+          </div>
+ 
+          <a th:href="@{/settings}" class="manage-link" th:text="#{notifications.pref.manageAll}">Manage All Preferences →</a>
+        </div>
+ 
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden forms used by JS to submit to existing endpoints -->
+<form id="markReadForm" method="post" style="display:none;"></form>
+<form id="markAllReadForm" th:action="@{/notifications/mark-all-read}" method="post" style="display:none;"></form>
+
+<!-- Localization bridge for JavaScript-generated visible text (the
+     "no matching results" empty state built dynamically by the client-side
+     search/filter, same pattern already used on the Users page). -->
+<script th:inline="javascript">
+  var NOTIF_I18N = {
+    noMatching: /*[[#{notifications.emptyFiltered}]]*/ 'No matching notifications'
+  };
+</script>
+ 
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.display = (sidebar.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  // ===== Mark as read / Mark all as read — existing POST endpoints =====
+  function markAsRead(id) {
+    const form = document.getElementById('markReadForm');
+    form.action = '/notifications/mark-read/' + id;
+    form.submit();
+  }
+
+  function markAllAsRead() {
+    document.getElementById('markAllReadForm').submit();
+  }
+
+  // ===== Tabs (All / Unread / dynamic type tabs) + Search — combined client-side filter =====
+  let activeNotifFilter = 'ALL';
+
+  function setTab(el, filterValue) {
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+    el.classList.add('active');
+    activeNotifFilter = filterValue;
+    applyNotificationFilters();
+  }
+
+  function applyNotificationFilters() {
+    const keyword = document.getElementById('notifSearchInput').value.trim().toLowerCase();
+    const container = document.getElementById('notifListBody');
+    if (!container) return;
+    const children = Array.from(container.children);
+    let visibleCount = 0;
+
+    // Pass 1: show/hide each notification item
+    children.forEach(function (el) {
+      if (el.classList.contains('notif-item')) {
+        const type = el.getAttribute('data-type') || '';
+        const isRead = el.getAttribute('data-read') === 'true';
+        const text = (el.textContent || '').toLowerCase();
+
+        let tabMatch = true;
+        if (activeNotifFilter === 'UNREAD') tabMatch = !isRead;
+        else if (activeNotifFilter !== 'ALL') tabMatch = (type === activeNotifFilter);
+
+        const searchMatch = keyword === '' || text.includes(keyword);
+        const match = tabMatch && searchMatch;
+        el.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
+      }
+    });
+
+    // Pass 2: show/hide each day-label based on whether it has any visible item below it
+    let i = 0;
+    while (i < children.length) {
+      if (children[i].classList.contains('notif-day-label')) {
+        let j = i + 1;
+        let anyVisible = false;
+        while (j < children.length && !children[j].classList.contains('notif-day-label')) {
+          if (children[j].classList.contains('notif-item') && children[j].style.display !== 'none') {
+            anyVisible = true;
+          }
+          j++;
+        }
+        children[i].style.display = anyVisible ? '' : 'none';
+      }
+      i++;
+    }
+
+    // Empty state for "no results" (separate from the "no notifications at all" state)
+    let emptyEl = document.getElementById('notifFilterEmptyState');
+    const hasAnyItemsAtAll = children.some(function (el) { return el.classList.contains('notif-item'); });
+    if (hasAnyItemsAtAll && visibleCount === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.id = 'notifFilterEmptyState';
+        emptyEl.className = 'empty-state';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-bell-slash';
+        emptyEl.appendChild(icon);
+        emptyEl.appendChild(document.createTextNode(NOTIF_I18N.noMatching));
+        container.appendChild(emptyEl);
+      }
+      emptyEl.style.display = '';
+    } else if (emptyEl) {
+      emptyEl.style.display = 'none';
+    }
+  }
+</script>
+</body>
+</html>

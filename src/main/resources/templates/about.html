@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About - CleanGuard AI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Inter", sans-serif; background: #f4f6f4; }
+
+/* NAVBAR */
+.navbar {
+  background: #111c11;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 14px 48px;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-left { display: flex; align-items: center; gap: 10px; }
+.nav-logo { height: 36px; filter: brightness(10); mix-blend-mode: lighten; }
+.nav-brand { font-family: "Poppins", sans-serif; font-size: 1.05rem; font-weight: 800; color: #fff; }
+.nav-links { display: flex; align-items: center; gap: 28px; }
+.nav-links a { color: rgba(255,255,255,0.82); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover, .nav-links a.active { color: #5bde8e; }
+.nav-login { border: 1.5px solid rgba(255,255,255,0.3); padding: 7px 20px; border-radius: 8px; }
+.nav-signup { background: #28a745 !important; color: #fff !important; padding: 8px 22px; border-radius: 8px; font-weight: 700 !important; }
+.nav-signup:hover { background: #218838 !important; }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #0d2818 0%, #1a4a2e 50%, #0f3320 100%);
+  padding: 80px 48px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 600px;
+  background: rgba(40,167,69,0.06);
+  border-radius: 50%;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(40,167,69,0.15);
+  border: 1px solid rgba(91,222,142,0.3);
+  border-radius: 20px; padding: 6px 16px;
+  font-size: 0.78rem; color: #5bde8e;
+  font-weight: 600; margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: "Poppins", sans-serif;
+  font-size: 2.8rem; font-weight: 800;
+  color: #fff; line-height: 1.2; margin-bottom: 16px;
+  position: relative; z-index: 1;
+}
+.hero h1 span { color: #5bde8e; }
+.hero p {
+  font-size: 1rem; color: rgba(255,255,255,0.78);
+  max-width: 600px; margin: 0 auto; line-height: 1.7;
+  position: relative; z-index: 1;
+}
+
+/* CONTENT */
+.content { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
+
+/* About intro */
+.about-intro {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 48px; align-items: center; margin-bottom: 60px;
+}
+.about-intro img { width: 100%; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); mix-blend-mode: multiply; }
+.about-text h2 {
+  font-family: "Poppins", sans-serif;
+  font-size: 1.8rem; font-weight: 800; color: #111; margin-bottom: 14px;
+}
+.about-text h2 span { color: #28a745; }
+.about-text p { font-size: 0.9rem; color: #555; line-height: 1.75; margin-bottom: 14px; }
+.green-tag {
+  display: inline-block; background: #e8f5e9; color: #28a745;
+  padding: 4px 12px; border-radius: 20px; font-size: 0.75rem;
+  font-weight: 600; margin: 3px;
+}
+
+/* Section title */
+.section-title {
+  font-family: "Poppins", sans-serif;
+  font-size: 1.5rem; font-weight: 800; color: #111;
+  text-align: center; margin-bottom: 8px;
+}
+.section-sub { text-align: center; color: #888; font-size: 0.88rem; margin-bottom: 36px; }
+
+/* Features grid */
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; margin-bottom: 60px;
+}
+.feat-card {
+  background: #fff; border-radius: 16px;
+  padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  transition: all 0.2s; border: 1px solid #f0f0f0;
+}
+.feat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); border-color: #c8e6c9; }
+.feat-icon {
+  width: 52px; height: 52px;
+  background: #e8f5e9; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; color: #28a745; margin-bottom: 14px;
+}
+.feat-card h3 { font-size: 0.95rem; font-weight: 700; color: #111; margin-bottom: 8px; }
+.feat-card p { font-size: 0.8rem; color: #777; line-height: 1.6; }
+
+/* Tech stack */
+.tech-section { margin-bottom: 60px; }
+.tech-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.tech-card {
+  background: #fff; border-radius: 12px;
+  padding: 20px 16px; text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  border: 1px solid #f0f0f0; transition: all 0.2s;
+}
+.tech-card:hover { border-color: #c8e6c9; transform: translateY(-2px); }
+.tech-icon { font-size: 1.8rem; margin-bottom: 8px; }
+.tech-name { font-size: 0.82rem; font-weight: 700; color: #333; margin-bottom: 3px; }
+.tech-desc { font-size: 0.7rem; color: #999; }
+
+/* Stats */
+.stats-section {
+  background: linear-gradient(135deg, #0d2818, #1a4a2e);
+  border-radius: 20px; padding: 48px;
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 24px; text-align: center; margin-bottom: 60px;
+}
+.stat-item .num {
+  font-family: "Poppins", sans-serif;
+  font-size: 2.2rem; font-weight: 800; color: #5bde8e;
+}
+.stat-item .lbl { font-size: 0.82rem; color: rgba(255,255,255,0.75); margin-top: 4px; }
+
+/* Team */
+.team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 60px; }
+.team-card {
+  background: #fff; border-radius: 16px;
+  padding: 28px 20px; text-align: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border: 1px solid #f0f0f0;
+}
+.team-avatar {
+  width: 70px; height: 70px;
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 1.8rem;
+  margin: 0 auto 14px;
+  border: 3px solid #c8e6c9;
+}
+.team-name { font-size: 0.95rem; font-weight: 700; color: #111; margin-bottom: 4px; }
+.team-role { font-size: 0.78rem; color: #28a745; font-weight: 600; margin-bottom: 8px; }
+.team-desc { font-size: 0.76rem; color: #777; line-height: 1.5; }
+
+/* CTA */
+.cta-section {
+  background: #e8f5e9; border-radius: 20px;
+  padding: 48px; text-align: center; margin-bottom: 40px;
+}
+.cta-section h2 { font-family: "Poppins", sans-serif; font-size: 1.5rem; font-weight: 800; color: #111; margin-bottom: 8px; }
+.cta-section p { font-size: 0.88rem; color: #555; margin-bottom: 20px; }
+.cta-btn {
+  display: inline-block; background: #28a745; color: #fff;
+  padding: 13px 32px; border-radius: 10px; font-size: 0.95rem;
+  font-weight: 700; text-decoration: none; transition: all 0.2s;
+  margin: 6px;
+  box-shadow: 0 4px 14px rgba(40,167,69,0.3);
+}
+.cta-btn:hover { background: #218838; transform: translateY(-2px); }
+.cta-btn-outline {
+  display: inline-block; border: 2px solid #28a745; color: #28a745;
+  padding: 11px 32px; border-radius: 10px; font-size: 0.95rem;
+  font-weight: 700; text-decoration: none; transition: all 0.2s; margin: 6px;
+}
+.cta-btn-outline:hover { background: #28a745; color: #fff; }
+
+/* Footer */
+footer {
+  background: #111c11; color: rgba(255,255,255,0.6);
+  text-align: center; padding: 20px; font-size: 0.8rem;
+}
+footer span { color: #5bde8e; }
+
+@media (max-width: 768px) {
+  .about-intro, .features-grid, .tech-grid, .stats-section, .team-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <img class="nav-logo" src="data:image/png;base64,''' + logo_data + '''" alt="CleanGuard AI">
+    <span class="nav-brand">CleanGuard AI</span>
+  </div>
+  <div class="nav-links">
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/about}" class="active">About</a>
+    <a th:href="@{/contact}">Contact</a>
+    <a th:href="@{/login}" class="nav-login">Login</a>
+    <a th:href="@{/signup}" class="nav-signup">Sign Up</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge"><i class="bi bi-info-circle-fill"></i> About CleanGuard AI</div>
+  <h1>Smart Technology for a<br><span>Cleaner Tomorrow</span></h1>
+  <p>CleanGuard AI is an AI-powered municipal waste management system designed to detect, monitor, and prevent illegal waste dumping across Indian cities.</p>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- About Intro -->
+  <div class="about-intro">
+    <img src="data:image/png;base64,''' + logo_data + '''" alt="CleanGuard AI Logo">
+    <div class="about-text">
+      <h2>What is <span>CleanGuard AI</span>?</h2>
+      <p>CleanGuard AI is an AI-Based Smart Waste Disposal Prevention and Monitoring System developed for Indian Municipal Authorities. It uses artificial intelligence, CCTV cameras, GPS tracking, and real-time notifications to detect illegal waste dumping and alert municipal officers instantly.</p>
+      <p>The system features a unique <strong>Voice Alert System</strong> — when a camera detects waste dumping, it automatically plays an audio warning at the site: <em>"Please dispose of waste properly."</em> This is the main innovation of this project.</p>
+      <div>
+        <span class="green-tag">AI Detection</span>
+        <span class="green-tag">Voice Alert</span>
+        <span class="green-tag">GPS Tracking</span>
+        <span class="green-tag">Real-Time Alerts</span>
+        <span class="green-tag">Municipal Use</span>
+        <span class="green-tag">Smart City</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="section-title">Key Features</div>
+  <div class="section-sub">Everything you need to monitor and prevent illegal waste dumping</div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon"><i class="bi bi-cpu-fill"></i></div>
+      <h3>AI Waste Detection</h3>
+      <p>Uses YOLO and OpenCV to automatically detect waste dumping from CCTV cameras with 94%+ accuracy in real-time.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="bi bi-volume-up-fill"></i></div>
+      <h3>Voice Alert System</h3>
+      <p>Our main innovation — automatically plays "Please dispose of waste properly" on-site when waste is detected.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="bi bi-geo-alt-fill"></i></div>
+      <h3>GPS Tracking</h3>
+      <p>Every incident is tagged with exact GPS coordinates so officers can navigate directly to the location.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="bi bi-bell-fill"></i></div>
+      <h3>Instant Notifications</h3>
+      <p>Municipal officers receive real-time notifications on their dashboard when waste is detected in their zone.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="bi bi-camera-video-fill"></i></div>
+      <h3>Live Monitoring</h3>
+      <p>Monitor all CCTV cameras live from a single dashboard. View camera status, AI detection, and alerts.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon"><i class="bi bi-bar-chart-fill"></i></div>
+      <h3>Analytics & Reports</h3>
+      <p>Generate daily, weekly, and monthly reports. Visualize waste hotspots, officer performance, and trends.</p>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="tech-section">
+    <div class="section-title">Technology Stack</div>
+    <div class="section-sub">Built with modern, industry-standard technologies</div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-icon">☕</div>
+        <div class="tech-name">Spring Boot</div>
+        <div class="tech-desc">Backend Framework</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🗄️</div>
+        <div class="tech-name">MySQL</div>
+        <div class="tech-desc">Database</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🤖</div>
+        <div class="tech-name">YOLO + Python</div>
+        <div class="tech-desc">AI Detection</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🎯</div>
+        <div class="tech-name">Thymeleaf</div>
+        <div class="tech-desc">Template Engine</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🎨</div>
+        <div class="tech-name">Bootstrap 5</div>
+        <div class="tech-desc">Frontend UI</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🔒</div>
+        <div class="tech-name">Spring Security</div>
+        <div class="tech-desc">Authentication</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📡</div>
+        <div class="tech-name">OpenCV</div>
+        <div class="tech-desc">Camera Processing</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🔊</div>
+        <div class="tech-name">Web Speech API</div>
+        <div class="tech-desc">Voice Alerts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-section">
+    <div class="stat-item">
+      <div class="num">94%+</div>
+      <div class="lbl">AI Detection Accuracy</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">24/7</div>
+      <div class="lbl">Continuous Monitoring</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">&lt;5s</div>
+      <div class="lbl">Alert Response Time</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">100%</div>
+      <div class="lbl">Municipal Ready</div>
+    </div>
+  </div>
+
+  <!-- Team -->
+  <div class="section-title">Meet the Team</div>
+  <div class="section-sub">The talented people behind CleanGuard AI</div>
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="team-avatar">👩‍💻</div>
+      <div class="team-name">Payal Phule</div>
+      <div class="team-role">Full Stack Developer</div>
+      <div class="team-desc">Lead developer of CleanGuard AI. Responsible for Spring Boot backend, MySQL database, and frontend integration.</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">🤖</div>
+      <div class="team-name">AI Module</div>
+      <div class="team-role">Python + YOLO</div>
+      <div class="team-desc">AI waste detection module using YOLO object detection and OpenCV for real-time camera analysis.</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">🏛️</div>
+      <div class="team-name">Municipal Authority</div>
+      <div class="team-role">End User</div>
+      <div class="team-desc">Municipal commissioners, field officers, and supervisors who use CleanGuard AI to manage city cleanliness.</div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-section">
+    <h2>Ready to Make Your City Cleaner?</h2>
+    <p>Join CleanGuard AI and start monitoring waste in your city today.</p>
+    <a th:href="@{/signup}" class="cta-btn">
+      <i class="bi bi-person-plus-fill"></i> Get Started
+    </a>
+    <a th:href="@{/contact}" class="cta-btn-outline">
+      <i class="bi bi-envelope-fill"></i> Contact Us
+    </a>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>CleanGuard AI</span> — AI-Based Smart Waste Disposal Prevention and Monitoring System</p>
+  <p style="margin-top:4px;">Smart Cleaning. <span>Smarter Future.</span></p>
+</footer>
+
+</body>
+</html>'''
+
+

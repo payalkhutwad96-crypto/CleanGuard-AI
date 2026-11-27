@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - CleanGuard AI</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --dark: #071407;
+      --dark-green: #0b1f12;
+      --green: #28a745;
+      --green-hover: #1f9139;
+      --green-deep: #0f6b38;
+      --lime: #c8f060;
+      --text: #123023;
+      --muted: #64756c;
+      --line: #dceadf;
+      --light: #f1faf3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 78px; }
+    body { font-family: "Inter", sans-serif; background: #fff; color: var(--text); }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 78px; padding: 0 7%;
+      background: rgba(11, 31, 18, .85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      transition: background .3s;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .nav-logo-circle, .hero-brand-circle {
+      display: grid; place-items: center; overflow: hidden;
+      border-radius: 50%; background: #fff;
+      box-shadow: 0 0 0 3px rgba(40,167,69,.18);
+    }
+
+    .nav-logo-circle { width: 44px; height: 44px; }
+    .nav-logo-circle img { width: 40px; height: 40px; object-fit: contain; }
+
+    .nav-brand, h1, h2, h3, .card-title {
+      font-family: "Poppins", sans-serif;
+    }
+
+    .nav-brand { color: #fff; font-size: 1.1rem; font-weight: 800; letter-spacing: .2px; }
+    .nav-brand span, .green, h2 span { color: #4caf50; }
+
+    .nav-links { display: flex; align-items: center; gap: 30px; }
+    .nav-links a {
+      position: relative;
+      color: rgba(255,255,255,.85);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+
+    .nav-links a:not(.nav-signup)::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: -6px;
+      width: 0; height: 2px;
+      background: var(--green);
+      transition: width .25s;
+    }
+
+    .nav-links a:not(.nav-signup):hover::after { width: 100%; }
+    .nav-links a:hover { color: #4caf50; }
+
+    .nav-signup {
+      padding: 9px 22px;
+      border-radius: 8px;
+      color: #fff !important;
+      background: var(--green);
+      font-weight: 700 !important;
+      transition: .2s;
+      box-shadow: 0 4px 14px rgba(40,167,69,.3);
+    }
+
+    .nav-signup:hover { background: var(--green-hover); transform: translateY(-1px); }
+
+    /* ===== HERO / LOGIN ===== */
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-top: 78px;
+      color: #fff;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(40,167,69,.18), transparent 45%),
+        linear-gradient(135deg, #060f06 0%, #0b2412 55%, #0f2e17 100%);
+    }
+
+    .hero-illustration {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* subtle animated grid + glow accents */
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(ellipse at 70% 35%, #000 10%, transparent 68%);
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: .55;
+      pointer-events: none;
+      animation: float 9s ease-in-out infinite;
+    }
+    .orb-1 { width: 320px; height: 320px; top: -80px; right: 8%; background: radial-gradient(circle, rgba(40,167,69,.45), transparent 70%); }
+    .orb-2 { width: 260px; height: 260px; bottom: -60px; left: 4%; background: radial-gradient(circle, rgba(200,240,96,.22), transparent 70%); animation-delay: 2.5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-22px) translateX(10px); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      gap: 48px;
+      padding: 64px 8% 50px;
+    }
+
+    .hero-text { flex: 1; max-width: 540px; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(76,175,80,.35);
+      border-radius: 30px;
+      background: rgba(76,175,80,.08);
+      color: #8fe39a;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+
+    .hero-badge i { color: var(--lime); font-size: .8rem; }
+
+    .hero-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+
+    .hero-brand-circle {
+      width: 96px;
+      height: 96px;
+      background: #fff;
+    }
+
+    .hero-brand-circle img {
+      width: 76px;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .brand-name { color: #fff; font-size: 1.08rem; font-weight: 800; }
+    .brand-name span { color: #4caf50; }
+    .brand-sub { color: #59c664; font-size: .68rem; font-weight: 600; letter-spacing: .3px; }
+
+    .hero-title {
+      color: #fff;
+      font-size: clamp(2.1rem, 4vw, 3.3rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -.5px;
+    }
+
+    .hero-desc {
+      max-width: 450px;
+      margin: 18px 0 27px;
+      color: rgba(255,255,255,.72);
+      line-height: 1.8;
+      font-size: .96rem;
+    }
+
+    .btn-started {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 8px 22px rgba(40,167,69,.35);
+      font-weight: 700;
+      text-decoration: none;
+      transition: .25s;
+    }
+
+    .btn-started:hover { background: var(--green-hover); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(40,167,69,.45); }
+    .btn-started i { transition: transform .25s; }
+    .btn-started:hover i { transform: translateX(3px); }
+
+    /* ===== LOGIN CARD ===== */
+    .card-wrap { position: relative; z-index: 1; flex-shrink: 0; width: min(430px, 100%); }
+
+    .login-card {
+      position: relative;
+      padding: 38px 36px;
+      border-radius: 22px;
+      color: #222;
+      background: rgba(255,255,255,.98);
+      box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.05);
+      animation: cardIn .6s ease-out;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: -1px; left: 18px; right: 18px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, var(--green), var(--lime));
+    }
+
+    .card-icon-badge {
+      display: grid;
+      place-items: center;
+      width: 52px; height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--green), var(--green-deep));
+      box-shadow: 0 8px 20px rgba(40,167,69,.35);
+      color: #fff;
+      font-size: 1.3rem;
+    }
+
+    .card-title {
+      margin-bottom: 4px;
+      color: #111;
+      font-size: 1.55rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .card-subtitle {
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: .82rem;
+      text-align: center;
+    }
+
+    .error-box, .success-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      border-radius: 9px;
+      font-size: .82rem;
+      animation: cardIn .35s ease-out;
+    }
+
+    .error-box { color: #c62828; background: #fce4ec; border-left: 3px solid #e91e63; }
+    .success-box { color: #1b5e20; background: #e8f5e9; border-left: 3px solid #28a745; }
+
+    .field { margin-bottom: 17px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #444;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 11px;
+      background: #fafafa;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--green);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(40,167,69,.1);
+    }
+
+    .input-wrap i { color: #bfc7c2; font-size: .95rem; transition: color .2s; }
+    .input-wrap:focus-within i.bi-envelope,
+    .input-wrap:focus-within i.bi-lock { color: var(--green); }
+
+    .input-wrap input {
+      min-width: 0;
+      flex: 1;
+      padding: 13px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: .88rem "Inter", sans-serif;
+      color: #222;
+    }
+
+    .toggle-pw { cursor: pointer; }
+    .toggle-pw:hover { color: var(--green); }
+
+    .field-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      font-size: .8rem;
+    }
+
+    .remember { display: flex !important; align-items: center; gap: 7px !important; color: #666; cursor: pointer; }
+    .remember input { accent-color: var(--green); width: 15px; height: 15px; cursor: pointer; }
+    .forgot-btn { color: var(--green-deep); text-decoration: none; font-weight: 600; transition: color .2s; }
+    .forgot-btn:hover { color: var(--green); text-decoration: underline; }
+
+    .btn-login {
+      position: relative;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 11px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--green), var(--green-deep));
+      box-shadow: 0 8px 20px rgba(40,167,69,.32);
+      font: 700 1rem "Poppins", sans-serif;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .15s, box-shadow .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-login:hover { box-shadow: 0 10px 26px rgba(40,167,69,.42); transform: translateY(-1px); }
+    .btn-login:active { transform: translateY(0); }
+
+    .btn-login .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    .btn-login.loading .btn-text { opacity: .001; }
+    .btn-login.loading .spinner { display: inline-block; position: absolute; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .signup-row { margin-top: 18px; color: #888; font-size: .84rem; text-align: center; }
+    .signup-row a { color: var(--green); font-weight: 700; text-decoration: none; }
+    .signup-row a:hover { text-decoration: underline; }
+
+    .secure-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #eef2ef;
+      color: #9aa8a1;
+      font-size: .72rem;
+    }
+
+    .secure-note i { color: var(--green); }
+
+    /* ===== FEATURES BAR ===== */
+    .features-bar {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 22px 8%;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    .feat-item { display: flex; align-items: center; gap: 12px; }
+    .feat-item > i {
+      display: grid; place-items: center;
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: rgba(76,175,80,.14);
+      color: #4caf50; font-size: 1.15rem;
+    }
+    .feat-item b { display: block; font-size: .82rem; color: #fff; }
+    .feat-item small { color: rgba(255,255,255,.55); font-size: .7rem; }
+
+    .section { padding: 95px 9%; }
+
+    .about {
+      position: relative;
+      background:
+        linear-gradient(rgba(255,255,255,.93), rgba(255,255,255,.93)),
+        url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwMCIgaGVpZ2h0PSI2MjAiIHZpZXdCb3g9IjAgMCAxMDAwIDYyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHRpdGxlPkNsZWFuR3VhcmQgQUkgaGVybyBpbGx1c3RyYXRpb246IGFuIEFJLW1vbml0b3JlZCBzbWFydCBjaXR5IHN0cmVldDwvdGl0bGU+CjxkZXNjPkEgZmxhdCB2ZWN0b3IgaWxsdXN0cmF0aW9uIG9mIGEgY2l0eSBzdHJlZXQgYXQgZHVzay4gQW4gQUkgY2FtZXJhIG1vdW50ZWQgb24gYSBwb2xlIHNjYW5zIHRoZSByb2FkIHdpdGggYSBibHVlIGRldGVjdGlvbiBiZWFtLiBBIGdyZWVuIGdhcmJhZ2UgY29sbGVjdGlvbiB0cnVjayBpcyBwYXJrZWQgbmVhciBhIHJvdyBvZiByZWN5Y2xpbmcgYmlucyB3aXRoIHJlY3ljbGluZyBzeW1ib2xzLiBBIHNhbml0YXRpb24gd29ya2VyIHN3ZWVwcyB0aGUgc3RyZWV0LiBUcmVlcyBsaW5lIHRoZSByb2FkIGFuZCBhIHNvZnQgY2l0eSBza3lsaW5lIHNpdHMgdW5kZXIgYSBncmVlbi10by1ibHVlIGdyYWRpZW50IHNreS48L2Rlc2M+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgo8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGMyYjFhIi8+CjxzdG9wIG9mZnNldD0iNDUlIiBzdG9wLWNvbG9yPSIjMTU0YTJjIi8+CjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzJmN2E0YSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InJvYWRHIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzNzQ1M2QiLz4KPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjAyODFmIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmVhbSIgY3g9IjAuNSIgY3k9IjAiIHI9IjEiPgo8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN2ZlMGZmIiBzdG9wLW9wYWNpdHk9IjAuNSIvPgo8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3ZmUwZmYiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InRydWNrQm9keSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgo8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMmZhODU1Ii8+CjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFmN2EzZCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImxlZnRGYWRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwNzE0MDciIHN0b3Atb3BhY2l0eT0iMC44NSIvPgo8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iIzA3MTQwNyIgc3RvcC1vcGFjaXR5PSIwLjM1Ii8+CjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA3MTQwNyIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KCjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjYyMCIgZmlsbD0idXJsKCNza3kpIi8+Cgo8ZyBvcGFjaXR5PSIwLjU1Ij4KPHJlY3QgeD0iMjAiIHk9IjIzMCIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjE4MCIgZmlsbD0iIzBmMjQxOCIvPgo8cmVjdCB4PSI4MCIgeT0iMTkwIiB3aWR0aD0iMzQiIGhlaWdodD0iMjIwIiBmaWxsPSIjMTIzMzIxIi8+CjxyZWN0IHg9IjEzMCIgeT0iMjUwIiB3aWR0aD0iNDAiIGhlaWdodD0iMTYwIiBmaWxsPSIjMGYyNDE4Ii8+Cjxwb2x5Z29uIHBvaW50cz0iMTUwLDI1MCAxNzAsMjUwIDE2MCwyMjUiIGZpbGw9IiMwZjI0MTgiLz4KPHJlY3QgeD0iNzkwIiB5PSIyMDAiIHdpZHRoPSI0MiIgaGVpZ2h0PSIyMTAiIGZpbGw9IiMxMjMzMjEiLz4KPHJlY3QgeD0iODQ1IiB5PSIyNDAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxNzAiIGZpbGw9IiMwZjI0MTgiLz4KPHJlY3QgeD0iODk1IiB5PSIxODAiIHdpZHRoPSI0NiIgaGVpZ2h0PSIyMzAiIGZpbGw9IiMxMjMzMjEiLz4KPHBvbHlnb24gcG9pbnRzPSI4OTUsMTgwIDk0MSwxODAgOTE4LDE1MCIgZmlsbD0iIzEyMzMyMSIvPgo8cmVjdCB4PSI5NTAiIHk9IjI1NSIgd2lkdGg9IjMwIiBoZWlnaHQ9IjE1NSIgZmlsbD0iIzBmMjQxOCIvPgo8L2c+Cgo8Y2lyY2xlIGN4PSI1MDAiIGN5PSIxMjAiIHI9IjQ2IiBmaWxsPSIjZDhmNWI4IiBvcGFjaXR5PSIwLjI1Ii8+Cgo8cmVjdCB4PSIwIiB5PSI0MDUiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjIxNSIgZmlsbD0idXJsKCNyb2FkRykiLz4KPHJlY3QgeD0iMCIgeT0iNDA1IiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzRhNWE0ZiIvPgo8ZyBmaWxsPSIjZTdlN2Q4IiBvcGFjaXR5PSIwLjU1Ij4KPHJlY3QgeD0iNDAiIHk9IjQ3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIHJ4PSIzIi8+CjxyZWN0IHg9IjE1MCIgeT0iNDcwIiB3aWR0aD0iNjAiIGhlaWdodD0iOCIgcng9IjMiLz4KPHJlY3QgeD0iMjYwIiB5PSI0NzAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI4IiByeD0iMyIvPgo8cmVjdCB4PSI2NDAiIHk9IjQ3MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIHJ4PSIzIi8+CjxyZWN0IHg9Ijc1MCIgeT0iNDcwIiB3aWR0aD0iNjAiIGhlaWdodD0iOCIgcng9IjMiLz4KPHJlY3QgeD0iODYwIiB5PSI0NzAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI4IiByeD0iMyIvPgo8L2c+Cgo8Zz4KPGNpcmNsZSBjeD0iMTUwIiBjeT0iMzYwIiByPSI2MCIgZmlsbD0iIzJmOGE1MiIvPgo8Y2lyY2xlIGN4PSIxMTAiIGN5PSIzODAiIHI9IjQyIiBmaWxsPSIjMzM5OTRmIi8+CjxjaXJjbGUgY3g9IjE5NSIgY3k9IjM4NSIgcj0iNDYiIGZpbGw9IiMzMzk5NGYiLz4KPHJlY3QgeD0iMTQzIiB5PSI0MDUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI0NSIgZmlsbD0iIzVjNDMyNyIvPgo8L2c+CjxnPgo8Y2lyY2xlIGN4PSI5MDAiIGN5PSIzNDUiIHI9IjUyIiBmaWxsPSIjMmY4YTUyIi8+CjxjaXJjbGUgY3g9Ijk0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9IiMzMzk5NGYiLz4KPHJlY3QgeD0iODkzIiB5PSIzOTIiIHdpZHRoPSIxMiIgaGVpZ2h0PSI0MCIgZmlsbD0iIzVjNDMyNyIvPgo8L2c+Cgo8Zz4KPHJlY3QgeD0iNDc1IiB5PSIxMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjIzMCIgZmlsbD0iIzI1MzUyYiIvPgo8cmVjdCB4PSI0NTAiIHk9IjEwOCIgd2lkdGg9IjU4IiBoZWlnaHQ9IjM0IiByeD0iNiIgZmlsbD0iIzBmMWExMCIvPgo8Y2lyY2xlIGN4PSI0NzkiIGN5PSIxMjUiIHI9IjEwIiBmaWxsPSIjN2ZlMGZmIi8+CjxjaXJjbGUgY3g9IjQ3OSIgY3k9IjEyNSIgcj0iNCIgZmlsbD0iIzBmMWExMCIvPgo8cGF0aCBkPSJNMzAwIDQwNSBMNDU1IDExOCBMNTA1IDExOCBMMzcwIDQxNSBaIiBmaWxsPSJ1cmwoI2JlYW0pIi8+CjxyZWN0IHg9IjI3MCIgeT0iMzgwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiByeD0iNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2ZlMGZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNyA2IiBvcGFjaXR5PSIwLjg1Ii8+CjxjaXJjbGUgY3g9IjQ3MiIgY3k9IjE1MCIgcj0iMyIgZmlsbD0iIzdmZTBmZiIvPgo8L2c+Cgo8Zz4KPHJlY3QgeD0iNTgwIiB5PSIzMzAiIHdpZHRoPSIyMjAiIGhlaWdodD0iODAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3RydWNrQm9keSkiLz4KPHJlY3QgeD0iNzcwIiB5PSIzMDAiIHdpZHRoPSI3MCIgaGVpZ2h0PSI2MCIgcng9IjYiIGZpbGw9IiMxZjdhM2QiLz4KPHJlY3QgeD0iNzgyIiB5PSIzMTIiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjMiIGZpbGw9IiNiZmU4ZDAiLz4KPHJlY3QgeD0iNTgwIiB5PSIzMTYiIHdpZHRoPSI2MCIgaGVpZ2h0PSI5NCIgcng9IjYiIGZpbGw9IiMxODZjMzciLz4KPHJlY3QgeD0iNTkyIiB5PSIzMzAiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzMCIgcng9IjMiIGZpbGw9IiMxMzRmMjkiLz4KPGNpcmNsZSBjeD0iNjIwIiBjeT0iNDE4IiByPSIxOCIgZmlsbD0iIzFjMjMxZCIvPgo8Y2lyY2xlIGN4PSI2MjAiIGN5PSI0MTgiIHI9IjciIGZpbGw9IiM3YThhN2YiLz4KPGNpcmNsZSBjeD0iNzcwIiBjeT0iNDE4IiByPSIxOCIgZmlsbD0iIzFjMjMxZCIvPgo8Y2lyY2xlIGN4PSI3NzAiIGN5PSI0MTgiIHI9IjciIGZpbGw9IiM3YThhN2YiLz4KPHJlY3QgeD0iNjQwIiB5PSIzNDUiIHdpZHRoPSIxMjAiIGhlaWdodD0iMTAiIGZpbGw9IiNjOGYwNjAiIG9wYWNpdHk9IjAuODUiLz4KPHRleHQgeD0iNjYwIiB5PSIzODAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2VhZmZmMCI+Q0xFQU4gQ0lUWTwvdGV4dD4KPC9nPgoKPGc+CjxyZWN0IHg9IjEyMCIgeT0iMzMwIiB3aWR0aD0iNjAiIGhlaWdodD0iODAiIHJ4PSI2IiBmaWxsPSIjMWY5MTM5Ii8+CjxyZWN0IHg9IjExMiIgeT0iMzE2IiB3aWR0aD0iNzYiIGhlaWdodD0iMTgiIHJ4PSI0IiBmaWxsPSIjMjhhNzQ1Ii8+CjxjaXJjbGUgY3g9IjE1MCIgY3k9IjM2MCIgcj0iMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VhZmZmMCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KPHBhdGggZD0iTTE0MyAzNTUgbDcgLTYgbDcgNiBNMTQzIDM2NSBsNyA2IGw3IC02IiBzdHJva2U9IiNlYWZmZjAiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9nPgo8Zz4KPHJlY3QgeD0iMTk1IiB5PSIzMzUiIHdpZHRoPSI1NiIgaGVpZ2h0PSI3NSIgcng9IjYiIGZpbGw9IiNjOGYwNjAiLz4KPHJlY3QgeD0iMTg4IiB5PSIzMjIiIHdpZHRoPSI3MCIgaGVpZ2h0PSIxNyIgcng9IjQiIGZpbGw9IiNhOWNmNGEiLz4KPGNpcmNsZSBjeD0iMjIzIiBjeT0iMzY1IiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTczYTFlIiBzdHJva2Utd2lkdGg9IjIuMiIvPgo8cGF0aCBkPSJNMjE3IDM2MCBsNiAtNSBsNiA1IE0yMTcgMzY5IGw2IDUgbDYgLTUiIHN0cm9rZT0iIzE3M2ExZSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9nPgoKPGc+CjxjaXJjbGUgY3g9IjQxNSIgY3k9IjMzMCIgcj0iMTMiIGZpbGw9IiNlMGIwODgiLz4KPHBhdGggZD0iTTQwMCAzNDQgcTE1IC04IDMwIDAgbC00IDQ2IHEtMTEgNiAtMjIgMCB6IiBmaWxsPSIjMjhhNzQ1Ii8+CjxyZWN0IHg9IjM5NiIgeT0iMzg4IiB3aWR0aD0iMTIiIGhlaWdodD0iMzQiIGZpbGw9IiMyNzRjMzMiLz4KPHJlY3QgeD0iNDIyIiB5PSIzODgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIzNCIgZmlsbD0iIzI3NGMzMyIvPgo8bGluZSB4MT0iNDAwIiB5MT0iMzYwIiB4Mj0iMzc4IiB5Mj0iNDA1IiBzdHJva2U9IiNlMGIwODgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxsaW5lIHgxPSIzNzgiIHkxPSI0MDUiIHgyPSIzNjAiIHkyPSI0MTUiIHN0cm9rZT0iIzdhNWEzNCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9nPgoKPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYyMCIgaGVpZ2h0PSI2MjAiIGZpbGw9InVybCgjbGVmdEZhZGUpIi8+Cjwvc3ZnPgo=') center 30% / cover no-repeat,
+        #ffffff;
+    }
+    .section-label {
+      margin-bottom: 15px;
+      color: var(--green);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10%;
+    }
+
+    .about h2, .section-heading h2, .contact h2 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.15;
+    }
+
+    .about-content { color: var(--muted); line-height: 1.8; }
+
+    .about-link {
+      display: inline-block;
+      margin-top: 22px;
+      color: var(--green);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .about-cards, .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 52px;
+    }
+
+    .about-card, .feature-card {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      transition: transform .25s, box-shadow .25s;
+    }
+
+    .about-card:hover, .feature-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 18px 35px rgba(11,69,32,.12);
+    }
+
+    .about-card > i, .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      color: var(--green);
+      background: #e5f7eb;
+      font-size: 1.2rem;
+    }
+
+    .about-card h3, .feature-card h3 { margin-top: 18px; }
+    .about-card p, .feature-card p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1.7;
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    .how-it-works {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 56px;
+      padding: 32px 26px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fff, var(--light));
+    }
+
+    .how-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .how-step i {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      color: var(--green);
+      background: #e5f7eb;
+      font-size: 1.15rem;
+    }
+
+    .how-step span {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .how-arrow {
+      color: #b7c9be;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    /* ===== VISION / MISSION ===== */
+    .vision-mission-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 32px;
+    }
+
+    .vm-card {
+      padding: 26px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #08714e, #063f30);
+      color: #fff;
+    }
+
+    .vm-card > i {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(200,240,96,.16);
+      color: var(--lime);
+      font-size: 1.15rem;
+    }
+
+    .vm-card h3 { margin-top: 16px; color: #fff; }
+    .vm-card p { margin-top: 8px; color: #cbe6d8; font-size: .85rem; line-height: 1.7; }
+
+    .why-cga {
+      margin-top: 32px;
+      padding: 28px 30px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--light);
+    }
+
+    .why-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: #e5f7eb;
+    }
+
+    .why-cga h3 { color: var(--text); margin-bottom: 10px; }
+    .why-cga p { color: var(--muted); font-size: .88rem; line-height: 1.8; }
+
+    /* ===== LEARN MORE / BADGE ===== */
+    .learn-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      color: var(--green-deep);
+      font-size: .8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: gap .2s, color .2s;
+    }
+
+    .learn-more i { font-size: .78rem; transition: transform .2s; }
+    .feature-card:hover .learn-more { color: var(--green); gap: 9px; }
+    .feature-main .learn-more { color: var(--lime); }
+
+    .badge-soon {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(200,240,96,.18);
+      color: #7a9a1f;
+      font-size: .65rem;
+      font-weight: 800;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+
+    /* ===== ICON PULSE (subtle "push" motion, hover-triggered) ===== */
+    .icon-pulse { transition: transform .2s; }
+    .feature-card:hover .icon-pulse,
+    .about-card:hover .icon-pulse,
+    .vm-card:hover .icon-pulse,
+    .why-cga:hover .icon-pulse,
+    .contact-box:hover .icon-pulse,
+    .contact-detail:hover .icon-pulse {
+      animation: iconPush 1.1s ease-in-out infinite;
+    }
+    @keyframes iconPush {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* ===== FEATURE DETAIL POPUP ===== */
+    button.learn-more {
+      background: none;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .feature-popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7,20,7,.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .feature-popup.open { display: flex; }
+
+    .feature-popup-box {
+      position: relative;
+      max-width: 420px;
+      width: 100%;
+      padding: 28px 26px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(0,0,0,.4);
+      animation: cardIn .3s ease-out;
+    }
+
+    .feature-popup-close {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 28px; height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: #f1faf3;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .feature-popup-close:hover { background: #e5f7eb; color: var(--green); }
+
+    #featurePopupText {
+      margin: 6px 26px 18px 0;
+      color: var(--text);
+      font-size: .92rem;
+      line-height: 1.7;
+    }
+
+    .feature-popup-listen { position: static; }
+
+    /* ===== LISTEN (TEXT-TO-SPEECH) BUTTON ===== */
+    .listen-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      padding: 6px 10px;
+      border: 1px solid rgba(200,240,96,.3);
+      border-radius: 20px;
+      background: rgba(200,240,96,.1);
+      color: var(--lime);
+      font-size: .72rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .2s, transform .15s;
+    }
+
+    .listen-btn:hover { background: rgba(200,240,96,.22); }
+    .listen-btn:active { transform: scale(.95); }
+    .listen-btn.speaking { animation: iconPush .8s ease-in-out infinite; }
+
+    .feature-popup-listen {
+      color: var(--green-deep);
+      border-color: var(--line);
+      background: #f1faf3;
+      margin: 0;
+    }
+    .feature-popup-listen:hover { background: #e5f7eb; }
+
+    .contact-hint {
+      margin-top: 10px;
+      color: #b6d4c2;
+      font-size: .74rem;
+      font-style: italic;
+    }
+
+    .type-cursor {
+      display: inline-block;
+      margin-left: 1px;
+      color: var(--green);
+      font-weight: 700;
+      animation: cursorBlink 0.9s step-end infinite;
+    }
+    @keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ===== CONTACT DETAIL ROWS ===== */
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background .2s;
+    }
+
+    .contact-detail:hover { background: rgba(255,255,255,.05); }
+
+    .contact-detail i {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: rgba(200,240,96,.14);
+      color: var(--lime);
+      font-size: .8rem;
+    }
+
+    .contact-detail p { flex: 1; min-width: 0; }
+
+    .contact-box { transition: transform .25s, box-shadow .25s, background .25s; }
+    .contact-box:hover { transform: translateY(-4px); background: rgba(255,255,255,.09); box-shadow: 0 16px 32px rgba(0,0,0,.25); }
+
+    .features { background: var(--light); }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .section-heading > p { max-width: 320px; color: var(--muted); }
+
+    .feature-grid { margin-top: 42px; }
+
+    .feature-card {
+      position: relative;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feature-card .learn-more,
+    .feature-card .badge-soon { margin-top: auto; }
+
+    .feature-card > span {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      color: #90a59a;
+      font-size: .75rem;
+      font-weight: 800;
+    }
+
+    .feature-main {
+      grid-column: span 2;
+      color: #fff;
+      border: 0;
+      background: linear-gradient(135deg, #08714e, #063f30);
+    }
+
+    .feature-main h3 { color: #fff; }
+    .feature-main p { color: #cbe6d8; }
+    .feature-main .feature-icon { color: var(--lime); background: rgba(200,240,96,.14); }
+
+    .contact-panel {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 8%;
+      padding: 60px 7%;
+      border-radius: 20px;
+      color: #fff;
+      background: linear-gradient(135deg, #07543e, #06352a);
+    }
+
+    .contact .section-label { color: var(--lime); }
+    .contact h2 { color: #fff; }
+    .contact-copy > p { margin-top: 18px; color: #cae5d8; line-height: 1.8; }
+
+    .contact-email {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 22px;
+      color: var(--lime);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .contact-box {
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+    }
+
+    .contact-box > i { color: var(--lime); font-size: 1.35rem; }
+    .contact-box h3 { margin-top: 16px; }
+    .contact-box p { margin-top: 10px; color: #c8e2d6; line-height: 1.6; }
+
+    .contact-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 22px;
+      padding: 12px 17px;
+      border-radius: 9px;
+      color: #102c20;
+      background: var(--lime);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 25px 9%;
+      color: #718078;
+      font-size: .8rem;
+    }
+
+    footer a { color: var(--green); font-weight: 800; text-decoration: none; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: .7s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .navbar { padding: 0 20px; }
+      .hero-content { flex-direction: column; align-items: stretch; padding: 105px 20px 35px; }
+      .hero-text, .card-wrap { width: 100%; max-width: 620px; margin: auto; }
+      .about-grid, .contact-panel { grid-template-columns: 1fr; }
+      .about-cards, .feature-grid, .vision-mission-grid { grid-template-columns: 1fr; }
+      .feature-main { grid-column: auto; }
+      .features-bar { grid-template-columns: repeat(2,1fr); padding: 18px 20px; }
+      .section-heading { display: block; }
+      .section-heading > p { margin-top: 15px; }
+    }
+
+    @media (max-width: 540px) {
+      .nav-links { gap: 10px; }
+      .nav-links a { font-size: .72rem; }
+      .nav-signup { padding: 7px 10px; }
+      .features-bar { grid-template-columns: 1fr; }
+      .section { padding: 65px 7%; }
+      footer { flex-direction: column; }
+      .login-card { padding: 30px 24px; }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-left">
+      <div class="nav-logo-circle">
+        <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="CleanGuard AI">
+      </div>
+      <div class="nav-brand">CleanGuard <span>AI</span></div>
+    </div>
+
+    <div class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#contact">Contact</a>
+      <a th:href="@{/signup}" class="nav-signup">Sign Up</a>
+    </div>
+  </nav>
+
+  <section class="hero" id="hero">
+<svg class="hero-illustration" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<title>CleanGuard AI hero illustration: AI camera detecting illegal dumping in real time</title>
+<style>
+  @keyframes camBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  #camLight { animation: camBlink 1.6s ease-in-out infinite; }
+
+  /* Narrative sequence: person walks in -> drops trash -> camera detects -> alert turns red -> resets. 10s loop. */
+  @keyframes personWalk {
+    0%   { transform: translate(210px, 340px); opacity: 1; }
+    22%  { transform: translate(300px, 340px); opacity: 1; }
+    62%  { transform: translate(300px, 340px); opacity: 1; }
+    82%  { transform: translate(430px, 340px); opacity: 1; }
+    92%  { transform: translate(430px, 340px); opacity: 0; }
+    100% { transform: translate(210px, 340px); opacity: 0; }
+  }
+  #walkPerson { animation: personWalk 10s ease-in-out infinite; }
+
+  @keyframes armThrow {
+    0%, 20% { transform: rotate(0deg); }
+    26%     { transform: rotate(-55deg); }
+    32%, 100% { transform: rotate(-55deg); }
+  }
+  #throwArm { animation: armThrow 10s ease-in-out infinite; transform-origin: 8px -18px; }
+
+  @keyframes trashDrop {
+    0%, 24%  { opacity: 0; transform: translate(318px, 335px) rotate(0deg); }
+    28%      { opacity: 1; transform: translate(318px, 335px) rotate(0deg); }
+    36%      { opacity: 1; transform: translate(300px, 398px) rotate(120deg); }
+    40%, 85% { opacity: 1; transform: translate(300px, 400px) rotate(140deg); }
+    92%, 100%{ opacity: 0; transform: translate(300px, 400px) rotate(140deg); }
+  }
+  #trashItem { animation: trashDrop 10s ease-in-out infinite; }
+
+  @keyframes scanAppear {
+    0%, 33%   { opacity: 0; }
+    38%, 84%  { opacity: 1; }
+    90%, 100% { opacity: 0; }
+  }
+  @keyframes scanColor {
+    0%, 40%   { stroke: #7fe0ff; }
+    50%, 84%  { stroke: #ff5252; }
+    90%, 100% { stroke: #7fe0ff; }
+  }
+  #scanBoxRect { animation: scanAppear 10s ease-in-out infinite, scanColor 10s ease-in-out infinite, scanPulse 0.9s ease-in-out infinite; }
+  @keyframes scanPulse { 0%,100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.4; } }
+
+  @keyframes beamColor {
+    0%, 40%  { fill: url(#beamCyan); }
+    50%, 84% { fill: url(#beamRed); }
+    90%,100% { fill: url(#beamCyan); }
+  }
+  #beamPath { animation: beamColor 10s ease-in-out infinite; }
+
+  /* Red warning-light glow (like a vehicle beacon) instead of text, timed to when trash lands */
+  @keyframes warnGlow {
+    0%, 38%   { opacity: 0; r: 8px; }
+    41%       { opacity: 0.9; r: 46px; }
+    45%       { opacity: 0.2; r: 30px; }
+    48%       { opacity: 0.9; r: 46px; }
+    52%, 84%  { opacity: 0.55; r: 34px; }
+    90%,100%  { opacity: 0; r: 8px; }
+  }
+  #warnLight { animation: warnGlow 10s ease-in-out infinite; }
+
+  @keyframes alertTextShow {
+    0%, 38%   { opacity: 0; transform: translate(300px, 368px) scale(0.85); }
+    42%       { opacity: 1; transform: translate(300px, 368px) scale(1); }
+    83%       { opacity: 1; transform: translate(300px, 368px) scale(1); }
+    88%,100%  { opacity: 0; transform: translate(300px, 368px) scale(0.85); }
+  }
+  #alertText { animation: alertTextShow 10s ease-in-out infinite; }
+
+  /* Police-style red beacon strobe on top of the camera, active during the detection/alert window */
+  @keyframes beaconStrobe {
+    0%, 39%   { opacity: 0; }
+    40%       { opacity: 1; }
+    42%       { opacity: 0.1; }
+    44%       { opacity: 1; }
+    46%       { opacity: 0.1; }
+    50%       { opacity: 1; }
+    54%       { opacity: 0.15; }
+    58%       { opacity: 1; }
+    62%       { opacity: 0.15; }
+    66%       { opacity: 1; }
+    70%       { opacity: 0.15; }
+    74%       { opacity: 1; }
+    78%       { opacity: 0.15; }
+    82%       { opacity: 1; }
+    85%, 100% { opacity: 0; }
+  }
+  #beaconLight { animation: beaconStrobe 10s ease-in-out infinite; }
+</style>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#0c2b1a"/>
+<stop offset="45%" stop-color="#154a2c"/>
+<stop offset="100%" stop-color="#2f7a4a"/>
+</linearGradient>
+<linearGradient id="roadG" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#37453d"/>
+<stop offset="100%" stop-color="#20281f"/>
+</linearGradient>
+<radialGradient id="beamCyan" cx="0.5" cy="0" r="1">
+<stop offset="0%" stop-color="#7fe0ff" stop-opacity="0.5"/>
+<stop offset="100%" stop-color="#7fe0ff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beamRed" cx="0.5" cy="0" r="1">
+<stop offset="0%" stop-color="#ff5252" stop-opacity="0.55"/>
+<stop offset="100%" stop-color="#ff5252" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="warnGlowGrad" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0%" stop-color="#ff5252" stop-opacity="0.9"/>
+<stop offset="60%" stop-color="#ff5252" stop-opacity="0.35"/>
+<stop offset="100%" stop-color="#ff5252" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="truckBody" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#2fa855"/>
+<stop offset="100%" stop-color="#1f7a3d"/>
+</linearGradient>
+<linearGradient id="leftFade" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#071407" stop-opacity="0.85"/>
+<stop offset="55%" stop-color="#071407" stop-opacity="0.35"/>
+<stop offset="100%" stop-color="#071407" stop-opacity="0"/>
+</linearGradient>
+</defs>
+
+<rect x="0" y="0" width="1000" height="620" fill="url(#sky)"/>
+
+<g opacity="0.55">
+<rect x="20" y="230" width="46" height="180" fill="#0f2418"/>
+<rect x="80" y="190" width="34" height="220" fill="#123321"/>
+<rect x="130" y="250" width="40" height="160" fill="#0f2418"/>
+<polygon points="150,250 170,250 160,225" fill="#0f2418"/>
+<rect x="790" y="200" width="42" height="210" fill="#123321"/>
+<rect x="845" y="240" width="34" height="170" fill="#0f2418"/>
+<rect x="895" y="180" width="46" height="230" fill="#123321"/>
+<polygon points="895,180 941,180 918,150" fill="#123321"/>
+<rect x="950" y="255" width="30" height="155" fill="#0f2418"/>
+</g>
+
+<circle cx="500" cy="120" r="46" fill="#d8f5b8" opacity="0.25"/>
+
+<rect x="0" y="405" width="1000" height="215" fill="url(#roadG)"/>
+<rect x="0" y="405" width="1000" height="10" fill="#4a5a4f"/>
+<g fill="#e7e7d8" opacity="0.55">
+<rect x="40" y="470" width="60" height="8" rx="3"/>
+<rect x="150" y="470" width="60" height="8" rx="3"/>
+<rect x="260" y="470" width="60" height="8" rx="3"/>
+<rect x="640" y="470" width="60" height="8" rx="3"/>
+<rect x="750" y="470" width="60" height="8" rx="3"/>
+<rect x="860" y="470" width="60" height="8" rx="3"/>
+</g>
+
+<g>
+<circle cx="150" cy="360" r="60" fill="#2f8a52"/>
+<circle cx="110" cy="380" r="42" fill="#33994f"/>
+<circle cx="195" cy="385" r="46" fill="#33994f"/>
+<rect x="143" y="405" width="14" height="45" fill="#5c4327"/>
+</g>
+<g>
+<circle cx="900" cy="345" r="52" fill="#2f8a52"/>
+<circle cx="945" cy="368" r="38" fill="#33994f"/>
+<rect x="893" y="392" width="12" height="40" fill="#5c4327"/>
+</g>
+
+<g>
+<rect x="475" y="130" width="8" height="230" fill="#25352b"/>
+<rect x="450" y="108" width="58" height="34" rx="6" fill="#0f1a10"/>
+<circle id="camLight" cx="479" cy="125" r="10" fill="#7fe0ff"/>
+<circle cx="479" cy="125" r="4" fill="#0f1a10"/>
+<path id="beamPath" d="M300 405 L455 118 L505 118 L370 415 Z"/>
+<rect id="scanBoxRect" x="270" y="380" width="120" height="60" rx="4" fill="none" stroke="#7fe0ff" stroke-width="2.5" stroke-dasharray="7 6"/>
+
+<g id="beaconLight">
+  <ellipse cx="479" cy="103" rx="16" ry="4" fill="#5a1414"/>
+  <path d="M465 103 Q465 90 479 90 Q493 90 493 103 Z" fill="#ff2e2e"/>
+  <ellipse cx="479" cy="95" rx="8" ry="4" fill="#ff9d9d" opacity="0.8"/>
+  <circle cx="479" cy="96" r="26" fill="#ff2e2e" opacity="0.28"/>
+</g>
+</g>
+
+<circle id="warnLight" cx="300" cy="400" r="8" fill="url(#warnGlowGrad)"/>
+
+<g id="alertText">
+  <rect x="-26" y="-14" width="52" height="24" rx="12" fill="#ff2e2e"/>
+  <text x="0" y="4" font-family="Arial, sans-serif" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Alert</text>
+</g>
+
+<g>
+<rect x="580" y="330" width="220" height="80" rx="8" fill="url(#truckBody)"/>
+<rect x="770" y="300" width="70" height="60" rx="6" fill="#1f7a3d"/>
+<rect x="782" y="312" width="34" height="24" rx="3" fill="#bfe8d0"/>
+<rect x="580" y="316" width="60" height="94" rx="6" fill="#186c37"/>
+<rect x="592" y="330" width="36" height="30" rx="3" fill="#134f29"/>
+<circle cx="620" cy="418" r="18" fill="#1c231d"/>
+<circle cx="620" cy="418" r="7" fill="#7a8a7f"/>
+<circle cx="770" cy="418" r="18" fill="#1c231d"/>
+<circle cx="770" cy="418" r="7" fill="#7a8a7f"/>
+<rect x="640" y="345" width="120" height="10" fill="#c8f060" opacity="0.85"/>
+<text x="660" y="380" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#eafff0">CLEAN CITY</text>
+</g>
+
+<g>
+<rect x="120" y="330" width="60" height="80" rx="6" fill="#1f9139"/>
+<rect x="112" y="316" width="76" height="18" rx="4" fill="#28a745"/>
+<circle cx="150" cy="360" r="14" fill="none" stroke="#eafff0" stroke-width="2.5"/>
+<path d="M143 355 l7 -6 l7 6 M143 365 l7 6 l7 -6" stroke="#eafff0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</g>
+<g>
+<rect x="195" y="335" width="56" height="75" rx="6" fill="#c8f060"/>
+<rect x="188" y="322" width="70" height="17" rx="4" fill="#a9cf4a"/>
+<circle cx="223" cy="365" r="13" fill="none" stroke="#173a1e" stroke-width="2.2"/>
+<path d="M217 360 l6 -5 l6 5 M217 369 l6 5 l6 -5" stroke="#173a1e" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g>
+
+<!-- Walking person who drops trash -->
+<g id="walkPerson">
+<circle cx="8" cy="-40" r="9" fill="#e0b088"/>
+<path d="M-7 -26 q15 -8 30 0 l-3 40 q-12 6 -24 0 z" fill="#0f6b38"/>
+<line x1="-2" y1="14" x2="-8" y2="46" stroke="#274c33" stroke-width="6" stroke-linecap="round"/>
+<line x1="18" y1="14" x2="24" y2="46" stroke="#274c33" stroke-width="6" stroke-linecap="round"/>
+<line x1="-7" y1="-18" x2="-20" y2="0" stroke="#e0b088" stroke-width="5" stroke-linecap="round"/>
+<g id="throwArm">
+  <line x1="23" y1="-18" x2="38" y2="-4" stroke="#e0b088" stroke-width="5" stroke-linecap="round"/>
+</g>
+</g>
+
+<!-- Dropped trash item -->
+<g id="trashItem">
+<circle r="9" fill="#c8f060" stroke="#173a1e" stroke-width="1.5"/>
+<path d="M-4 -3 L4 3 M-4 3 L4 -3" stroke="#173a1e" stroke-width="1.3"/>
+</g>
+
+<rect x="0" y="0" width="620" height="620" fill="url(#leftFade)"/>
+</svg>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <i class="bi bi-stars"></i> AI-Powered Monitoring Platform
+        </div>
+
+        <div class="hero-brand">
+          <div class="hero-brand-circle">
+            <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="CleanGuard AI">
+          </div>
+          <div>
+            <div class="brand-name">CleanGuard <span>AI</span></div>
+            <div class="brand-sub">AI Waste Monitoring System</div>
+          </div>
+        </div>
+
+        <h1 class="hero-title">
+          AI-Based Smart Waste<br>
+          Disposal <span class="green">Prevention</span><br>
+          and Monitoring System
+        </h1>
+
+        <p class="hero-desc">
+          Detecting illegal waste dumping using AI cameras, voice alerts,
+          GPS tracking and real-time officer notifications for a cleaner city
+          and greener future.
+        </p>
+
+        <a th:href="@{/signup}" class="btn-started">
+          Get Started <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="card-wrap">
+        <div class="login-card">
+          <div class="card-icon-badge"><i class="bi bi-shield-lock-fill"></i></div>
+          <div class="card-title">Welcome Back</div>
+          <div class="card-subtitle">Sign in to access your CleanGuard AI dashboard</div>
+
+          <div class="success-box" th:if="${success}">
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${success}"></span>
+          </div>
+
+          <div class="error-box" th:if="${error}">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span th:text="${error}"></span>
+          </div>
+
+          <form th:action="@{/login}" method="post" id="loginForm" autocomplete="off">
+            <div class="field">
+              <label for="username">Email</label>
+              <div class="input-wrap">
+                <i class="bi bi-envelope"></i>
+                <input type="text" id="username" name="username"
+                       placeholder="Enter your email" required
+                       autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="loginPw">Password</label>
+              <div class="input-wrap">
+                <i class="bi bi-lock"></i>
+                <input type="password" id="loginPw" name="password"
+                       placeholder="Enter your password" required
+                       autocomplete="new-password" data-lpignore="true"
+                       data-1p-ignore data-bwignore
+                       value="">
+                <i class="bi bi-eye toggle-pw" id="tgl1"
+                   onclick="togglePw('loginPw','tgl1')"></i>
+              </div>
+            </div>
+
+            <div class="field-meta">
+              <label class="remember">
+                <input type="checkbox"> Remember me
+              </label>
+
+              <a th:href="@{/forgot-password}" class="forgot-btn">
+                Forgot Password?
+              </a>
+            </div>
+
+            <button type="submit" class="btn-login" id="loginBtn">
+              <span class="btn-text"><i class="bi bi-box-arrow-in-right"></i> Login</span>
+              <span class="spinner"></span>
+            </button>
+          </form>
+
+          <div class="signup-row">
+            Don't have an account?
+            <a th:href="@{/signup}">Sign Up</a>
+          </div>
+
+          <div class="secure-note">
+            <i class="bi bi-lock-fill"></i> Secured with encrypted authentication
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features-bar">
+      <div class="feat-item">
+        <i class="bi bi-cpu-fill"></i>
+        <div><b>AI Detection</b><small>Smart waste detection</small></div>
+      </div>
+      <div class="feat-item">
+        <i class="bi bi-bell-fill"></i>
+        <div><b>Smart Alerts</b><small>Instant notifications</small></div>
+      </div>
+      <div class="feat-item">
+        <i class="bi bi-geo-alt-fill"></i>
+        <div><b>GPS Tracking</b><small>Live location data</small></div>
+      </div>
+      <div class="feat-item">
+        <i class="bi bi-bar-chart-fill"></i>
+        <div><b>Dashboard</b><small>Analytics and reporting</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about section" id="about">
+    <p class="section-label reveal">01 / About CleanGuard AI</p>
+
+    <div class="about-grid">
+      <h2 class="reveal">
+        Cleaner communities,<br>
+        <span>guided by intelligence.</span>
+      </h2>
+
+      <div class="about-content reveal">
+        <p id="aboutTypeText">Illegal and improper waste disposal is a growing challenge for public spaces, streets, and water bodies — often going unnoticed until it becomes a health and environmental hazard. CleanGuard AI tackles this at the source using AI-powered computer vision to spot waste dumping the moment it happens, then routes it through instant alerts, incident tracking, and analytics — helping teams act faster and cities stay cleaner, longer.<span id="typeCursor" class="type-cursor">|</span></p>
+
+        <a href="#contact" class="about-link">
+          Contact CleanGuard AI <i class="bi bi-arrow-up-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="about-cards">
+      <article class="about-card reveal">
+        <i class="custom-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M16 9 C8 9 4 16 4 16 C4 16 8 23 16 23 C24 23 28 16 28 16 C28 16 24 9 16 9 Z" fill="#3b82f6"/><circle cx="16" cy="16" r="5" fill="#fff"/><circle cx="16" cy="16" r="2.4" fill="#1d4ed8"/></svg></i>
+        <h3>See Clearly</h3>
+        <p>AI vision identifies waste and cleanliness issues the moment they appear.</p>
+      </article>
+
+      <article class="about-card reveal">
+        <i class="custom-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M18 3 L7 18 L14 18 L12 29 L25 12 L17 12 Z" fill="#f97316"/></svg></i>
+        <h3>Act Quickly</h3>
+        <p>Alerts reach the right team instantly, so issues get resolved, not ignored.</p>
+      </article>
+
+      <article class="about-card reveal">
+        <i class="custom-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="14" y="20" width="4" height="9" fill="#92400e"/><circle cx="16" cy="14" r="9" fill="#22c55e"/><circle cx="10" cy="18" r="6" fill="#16a34a"/><circle cx="22" cy="18" r="6" fill="#16a34a"/></svg></i>
+        <h3>Grow Sustainably</h3>
+        <p>Cleaner operations today build healthier, smarter cities for tomorrow.</p>
+      </article>
+    </div>
+
+    <div class="how-it-works reveal">
+      <div class="how-step">
+        <i class="bi bi-camera-video-fill"></i>
+        <span>Capture</span>
+      </div>
+      <i class="bi bi-arrow-right how-arrow"></i>
+      <div class="how-step">
+        <i class="bi bi-cpu-fill"></i>
+        <span>AI Detection</span>
+      </div>
+      <i class="bi bi-arrow-right how-arrow"></i>
+      <div class="how-step">
+        <i class="bi bi-bell-fill"></i>
+        <span>Alert</span>
+      </div>
+      <i class="bi bi-arrow-right how-arrow"></i>
+      <div class="how-step">
+        <i class="bi bi-file-earmark-text-fill"></i>
+        <span>Incident</span>
+      </div>
+      <i class="bi bi-arrow-right how-arrow"></i>
+      <div class="how-step">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>Resolution</span>
+      </div>
+    </div>
+
+    <div class="vision-mission-grid reveal">
+      <div class="vm-card">
+        <i class="custom-icon icon-pulse"><svg viewBox="0 0 32 32" width="26" height="26"><circle cx="12" cy="16" r="8" fill="none" stroke="#7fe0ff" stroke-width="2.5"/><circle cx="12" cy="16" r="3" fill="#7fe0ff"/><circle cx="22" cy="16" r="8" fill="none" stroke="#c8f060" stroke-width="2.5"/><circle cx="22" cy="16" r="3" fill="#c8f060"/></svg></i>
+        <h3>Our Vision</h3>
+        <p>A future where every neighborhood stays clean by default — because problems are caught before they become health or environmental hazards.</p>
+      </div>
+      <div class="vm-card">
+        <i class="custom-icon icon-pulse"><svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="12" fill="none" stroke="#fb923c" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fde047" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#f97316"/></svg></i>
+        <h3>Our Mission</h3>
+        <p>Give municipal teams an always-on AI eye on public spaces, so every reported issue is tracked from detection to resolution — not lost in the backlog.</p>
+      </div>
+    </div>
+
+    <div class="why-cga reveal">
+      <i class="custom-icon icon-pulse why-icon"><svg viewBox="0 0 32 32" width="26" height="26"><path d="M16 3 L28 9 L28 17 C28 24 22 28 16 30 C10 28 4 24 4 17 L4 9 Z" fill="#22c55e"/><path d="M11 16 L15 20 L22 11" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+      <h3>Why CleanGuard AI?</h3>
+      <p>Traditional waste monitoring depends on manual patrols and public complaints, which means most illegal dumping goes unnoticed until it piles up. CleanGuard AI closes that gap with continuous AI-based vision monitoring, instant alerts, and a clear audit trail — from the moment waste is detected to the moment it's cleared.</p>
+    </div>
+  </section>
+
+  <section class="features section" id="features">
+    <div class="section-heading reveal">
+      <div>
+        <p class="section-label">02 / Platform Features</p>
+        <h2>One platform. <span>Smarter operations.</span></h2>
+      </div>
+      <p>Everything your team needs for proactive waste management.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card feature-main reveal">
+        <div class="feature-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="4" y="10" width="20" height="14" rx="3" fill="#3b82f6"/><circle cx="14" cy="17" r="5" fill="#fff"/><circle cx="14" cy="17" r="2.5" fill="#1d4ed8"/><rect x="10" y="5" width="8" height="5" rx="1.5" fill="#1d4ed8"/><circle cx="24" cy="12" r="1.8" fill="#fb923c"/></svg></div>
+        <span>01</span>
+        <h3>AI Waste Detection</h3>
+        <p>Detect waste, overflow and illegal dumping with computer vision.</p>
+        <button type="button" class="learn-more" data-detail="AI Waste Detection: Uses computer vision to spot waste, overflow, and illegal dumping in monitored footage, flagging it for review.">Learn More <i class="bi bi-arrow-right"></i></button>
+      </article>
+
+      <article class="feature-card reveal">
+        <div class="feature-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><circle cx="16" cy="16" r="6" fill="#8b5cf6"/><circle cx="16" cy="16" r="2.4" fill="#fff"/><path d="M8 8 Q4 16 8 24" stroke="#6d28d9" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 8 Q28 16 24 24" stroke="#6d28d9" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="25" cy="9" r="1.8" fill="#fb923c"/></svg></div>
+        <span>02</span>
+        <h3>Live Monitoring</h3>
+        <p>View every monitored area in real time.</p>
+        <button type="button" class="learn-more" data-detail="Live Monitoring: Keep an eye on every connected camera and monitored zone from a single live view.">Learn More <i class="bi bi-arrow-right"></i></button>
+      </article>
+
+      <article class="feature-card reveal">
+        <div class="feature-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="5" y="18" width="5" height="9" rx="1" fill="#3b82f6"/><rect x="13.5" y="12" width="5" height="15" rx="1" fill="#8b5cf6"/><rect x="22" y="6" width="5" height="21" rx="1" fill="#06b6d4"/><path d="M5 14 L13.5 9 L22 4 L27 2" stroke="#fb923c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>03</span>
+        <h3>Dashboard Analytics</h3>
+        <p>Turn data into useful trends and insights.</p>
+        <button type="button" class="learn-more" data-detail="Dashboard Analytics: Visual trends and summaries help teams understand where and when issues happen most.">Learn More <i class="bi bi-arrow-right"></i></button>
+      </article>
+
+      <article class="feature-card reveal">
+        <div class="feature-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M16 6 C10 6 8 11 8 15 C8 19 6 21 6 21 L26 21 C26 21 24 19 24 15 C24 11 22 6 16 6 Z" fill="#f97316"/><circle cx="16" cy="24" r="2.4" fill="#c2410c"/><circle cx="16" cy="9" r="1.6" fill="#fde047"/></svg></div>
+        <span>04</span>
+        <h3>Smart Alerts</h3>
+        <p>Deliver priority alerts immediately.</p>
+        <button type="button" class="learn-more" data-detail="Smart Alerts: The moment an issue is detected, the right team is notified so it can be handled quickly.">Learn More <i class="bi bi-arrow-right"></i></button>
+      </article>
+
+      <article class="feature-card reveal">
+        <div class="feature-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="7" y="4" width="14" height="20" rx="2" fill="#fff" stroke="#3b82f6" stroke-width="2"/><line x1="10" y1="10" x2="18" y2="10" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><line x1="10" y1="14" x2="18" y2="14" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><line x1="10" y1="18" x2="15" y2="18" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="23" r="6" fill="#22c55e"/><path d="M20 23 L22 25 L27 20" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>05</span>
+        <h3>Reports</h3>
+        <p>Create detailed reports for every area.</p>
+        <button type="button" class="learn-more" data-detail="Reports: Generate detailed reports per area to track cleanliness and response performance over time.">Learn More <i class="bi bi-arrow-right"></i></button>
+      </article>
+
+      <article class="feature-card reveal">
+        <div class="feature-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M16 8 C12 8 10 12 10 15 C10 18 8 20 8 20 L24 20 C24 20 22 18 22 15 C22 12 20 8 16 8 Z" fill="#06b6d4"/><circle cx="16" cy="23" r="2.2" fill="#0891b2"/><circle cx="24" cy="8" r="3.2" fill="#f43f5e"/></svg></div>
+        <span>06</span>
+        <h3>Notifications</h3>
+        <p>Keep teams informed about key events.</p>
+        <button type="button" class="learn-more" data-detail="Notifications: Teams stay informed about key events without needing to constantly check the dashboard.">Learn More <i class="bi bi-arrow-right"></i></button>
+      </article>
+
+      <article class="feature-card reveal">
+        <div class="feature-icon icon-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M16 4 L28 26 L4 26 Z" fill="#ef4444"/><line x1="16" y1="13" x2="16" y2="19" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="22.5" r="1.5" fill="#fff"/></svg></div>
+        <span>07</span>
+        <h3>Incident Management</h3>
+        <p>Track every reported incident from detection through to resolution.</p>
+        <button type="button" class="learn-more" data-detail="Incident Management: Every reported incident is tracked from the moment it's detected until it's fully resolved.">Learn More <i class="bi bi-arrow-right"></i></button>
+      </article>
+
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="12" y="4" width="8" height="14" rx="4" fill="#c4b5fd"/><path d="M8 15 C8 20 12 23 16 23 C20 23 24 20 24 15" stroke="#a78bfa" stroke-width="2" fill="none" stroke-linecap="round"/><line x1="16" y1="23" x2="16" y2="28" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/><line x1="11" y1="28" x2="21" y2="28" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>08</span>
+        <h3>Voice Alerts &amp; AI Voice Assistant</h3>
+        <p>Spoken alerts and voice-based interaction for faster officer response.</p>
+        <span class="badge-soon">Coming Soon</span>
+      </article>
+    </div>
+
+    <div class="feature-popup" id="featurePopup">
+      <div class="feature-popup-box">
+        <button type="button" class="feature-popup-close" id="featurePopupClose" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <p id="featurePopupText"></p>
+        <button type="button" class="listen-btn feature-popup-listen" id="featurePopupListen">
+          <i class="bi bi-volume-up-fill"></i> Listen
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact section" id="contact">
+    <div class="contact-panel reveal">
+      <div class="contact-copy">
+        <p class="section-label">03 / Contact Us</p>
+        <h2>Ready for a <span>cleaner future?</span></h2>
+        <p>
+          You can contact me through the above email or phone number for
+          project-related queries and collaboration.
+        </p>
+
+        <a href="mailto:payalkhutwad96@gmail.com" class="contact-email">
+          <i class="bi bi-envelope-fill"></i>
+          payalkhutwad96@gmail.com
+        </a>
+      </div>
+
+      <div class="contact-box">
+        <i class="custom-icon icon-pulse"><svg viewBox="0 0 32 32" width="26" height="26"><rect x="7" y="7" width="18" height="18" rx="4" fill="#c8f060"/><circle cx="16" cy="14" r="3.6" fill="#173a1e"/><path d="M9 24 C9 19 12.5 18 16 18 C19.5 18 23 19 23 24" fill="#173a1e"/></svg></i>
+        <h3>CleanGuard AI</h3>
+        <p class="contact-hint">Prefer to listen? Tap the speaker icon on any detail below.</p>
+        <div class="contact-detail">
+          <i class="custom-icon-sm icon-pulse"><svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="11" r="6" fill="#3b82f6"/><path d="M6 27 C6 20 10 18 16 18 C22 18 26 20 26 27" fill="#3b82f6"/></svg></i>
+          <p style="margin:0"><strong>Project Developer:</strong> Payal Ganesh Khutwad</p>
+        </div>
+        <div class="contact-detail">
+          <i class="custom-icon-sm icon-pulse"><svg viewBox="0 0 32 32" width="16" height="16"><rect x="4" y="8" width="24" height="16" rx="2" fill="#f97316"/><path d="M4 9 L16 18 L28 9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+          <p style="margin:0"><strong>Email:</strong> payalkhutwad96@gmail.com</p>
+          <button type="button" class="listen-btn" data-speak="Email: payalkhutwad96@gmail.com" aria-label="Listen to email address">
+            <i class="bi bi-volume-up-fill"></i>
+          </button>
+        </div>
+        <div class="contact-detail">
+          <i class="custom-icon-sm icon-pulse"><svg viewBox="0 0 32 32" width="16" height="16"><path d="M6 6 C6 6 9 5 11 8 C12 10 12 11 11 12 C10 13 10 14 12 16 C15 19 17 20 19 21 C20 20 21 20 22 21 C25 23 24 26 24 26 C24 26 21 28 16 25 C11 22 7 17 6 12 C5 9 6 6 6 6 Z" fill="#22c55e"/></svg></i>
+          <p style="margin:0"><strong>Phone:</strong> 9373550933</p>
+          <button type="button" class="listen-btn" data-speak="Phone number: 9 3 7 3 5 5 0 9 3 3" aria-label="Listen to phone number">
+            <i class="bi bi-volume-up-fill"></i>
+          </button>
+        </div>
+        <div class="contact-detail">
+          <i class="custom-icon-sm icon-pulse"><svg viewBox="0 0 32 32" width="16" height="16"><path d="M16 3 C10 3 6 7.5 6 13 C6 20 16 29 16 29 C16 29 26 20 26 13 C26 7.5 22 3 16 3 Z" fill="#f43f5e"/><circle cx="16" cy="13" r="4.5" fill="#fff"/></svg></i>
+          <p style="margin:0"><strong>Location:</strong> Pune, Maharashtra, India</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 CleanGuard AI. Cleaner intelligence, everywhere.</span>
+    <a href="#hero">Back to top <i class="bi bi-arrow-up"></i></a>
+  </footer>
+
+  <script>
+    // Safeguard: some browsers ignore autocomplete hints and autofill anyway.
+    // Force the password field empty on load and whenever the email changes.
+    (function () {
+      const pwField = document.getElementById("loginPw");
+      const emailField = document.getElementById("username");
+      if (!pwField) return;
+
+      const clearPw = () => { pwField.value = ""; };
+
+      clearPw();
+      window.addEventListener("load", clearPw);
+      window.addEventListener("pageshow", clearPw);
+      setTimeout(clearPw, 50);
+      setTimeout(clearPw, 300);
+
+      if (emailField) {
+        emailField.addEventListener("input", clearPw);
+        emailField.addEventListener("blur", clearPw);
+      }
+    })();
+
+    function togglePw(fid, iid) {
+      const pw = document.getElementById(fid);
+      const icon = document.getElementById(iid);
+
+      if (pw.type === "password") {
+        pw.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+      } else {
+        pw.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+      }
+    }
+
+    // Loading effect on submit (does not block/alter the actual form submission)
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    if (loginForm && loginBtn) {
+      loginForm.addEventListener("submit", function () {
+        loginBtn.classList.add("loading");
+        loginBtn.disabled = true;
+      });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((item) => observer.observe(item));
+
+    // ===== Typewriter effect for the About paragraph (runs once, when scrolled into view) =====
+    (function () {
+      const el = document.getElementById("aboutTypeText");
+      const cursor = document.getElementById("typeCursor");
+      if (!el) return;
+
+      const fullText = el.textContent.replace("|", "").trim().replace(/\s+/g, " ");
+      el.textContent = "";
+      if (cursor) el.appendChild(cursor);
+
+      let typed = false;
+      const typeObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !typed) {
+            typed = true;
+            let i = 0;
+            const speed = 18; // ms per character
+            const timer = setInterval(() => {
+              if (i < fullText.length) {
+                el.textContent = fullText.slice(0, i + 1);
+                if (cursor) el.appendChild(cursor);
+                i++;
+              } else {
+                clearInterval(timer);
+                setTimeout(() => { if (cursor) cursor.style.opacity = "0"; }, 1200);
+              }
+            }, speed);
+            typeObserver.disconnect();
+          }
+        });
+      }, { threshold: 0.4 });
+
+      typeObserver.observe(el);
+    })();
+
+    // ===== Text-to-speech (uses the browser's built-in Web Speech API — no backend/AI involved) =====
+    function speakText(text, btn) {
+      if (!("speechSynthesis" in window)) {
+        alert("Sorry, your browser does not support text-to-speech.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.95;
+      if (btn) {
+        btn.classList.add("speaking");
+        utter.onend = () => btn.classList.remove("speaking");
+        utter.onerror = () => btn.classList.remove("speaking");
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.querySelectorAll(".listen-btn[data-speak]").forEach((btn) => {
+      btn.addEventListener("click", () => speakText(btn.getAttribute("data-speak"), btn));
+    });
+
+    // ===== Feature "Learn More" popup =====
+    const featurePopup = document.getElementById("featurePopup");
+    const featurePopupText = document.getElementById("featurePopupText");
+    const featurePopupClose = document.getElementById("featurePopupClose");
+    const featurePopupListen = document.getElementById("featurePopupListen");
+
+    document.querySelectorAll(".learn-more[data-detail]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const detail = btn.getAttribute("data-detail");
+        featurePopupText.textContent = detail;
+        featurePopupListen.onclick = () => speakText(detail, featurePopupListen);
+        featurePopup.classList.add("open");
+      });
+    });
+
+    function closeFeaturePopup() {
+      featurePopup.classList.remove("open");
+      window.speechSynthesis.cancel();
+    }
+
+    if (featurePopupClose) featurePopupClose.addEventListener("click", closeFeaturePopup);
+    if (featurePopup) {
+      featurePopup.addEventListener("click", (e) => {
+        if (e.target === featurePopup) closeFeaturePopup();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeFeaturePopup();
+    });
+  </script>
+</body>
+</html>

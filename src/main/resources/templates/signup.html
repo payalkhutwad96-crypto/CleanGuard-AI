@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up - CleanGuard AI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --dark:#071407;
+  --dark-green:#0b1f12;
+  --green:#28a745;
+  --green-hover:#1f9139;
+  --green-deep:#0f6b38;
+  --lime:#c8f060;
+  --muted:#64756c;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;min-height:100vh;background:#fff;color:#123023}
+
+/* ===== NAVBAR ===== */
+.navbar{height:78px;background:rgba(11,31,18,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:0 7%;border-bottom:1px solid #ffffff16;position:fixed;inset:0 0 auto;z-index:10}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-logo-circle{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 3px rgba(40,167,69,.18)}
+.nav-logo-circle img{width:40px;height:40px;object-fit:contain}
+.nav-brand,.hero-title,.card-title{font-family:Poppins,sans-serif}
+.nav-brand{color:#fff;font-size:1.1rem;font-weight:800}
+.nav-brand span,.green{color:#4caf50}
+.nav-links{display:flex;align-items:center;gap:30px}
+.nav-links a{position:relative;color:#ffffffd9;text-decoration:none;font-size:.9rem;transition:color .2s}
+.nav-links a:not(.nav-signup)::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--green);transition:width .25s}
+.nav-links a:not(.nav-signup):hover::after{width:100%}
+.nav-links a:hover{color:#4caf50}
+.nav-signup{padding:9px 22px!important;border-radius:8px;background:var(--green);font-weight:700;box-shadow:0 4px 14px rgba(40,167,69,.3);transition:.2s}
+.nav-signup:hover{background:var(--green-hover);transform:translateY(-1px)}
+
+/* ===== HERO ===== */
+.hero{position:relative;min-height:100vh;padding-top:78px;display:flex;flex-direction:column;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(40,167,69,.18), transparent 45%),
+    linear-gradient(135deg, #060f06 0%, #0b2412 55%, #0f2e17 100%);
+}
+.hero-illustration{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;}
+
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(ellipse at 70% 35%, #000 10%, transparent 68%);
+  pointer-events:none;
+}
+
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;animation:float 9s ease-in-out infinite}
+.orb-1{width:320px;height:320px;top:-80px;right:8%;background:radial-gradient(circle, rgba(40,167,69,.45), transparent 70%)}
+.orb-2{width:260px;height:260px;bottom:-60px;left:4%;background:radial-gradient(circle, rgba(200,240,96,.22), transparent 70%);animation-delay:2.5s}
+
+@keyframes float{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-22px) translateX(10px)}}
+
+.hero-content{position:relative;z-index:1;width:100%;max-width:1440px;margin:auto;flex:1;display:flex;align-items:center;justify-content:space-between;gap:42px;padding:48px 7%}
+.hero-text{flex:1;max-width:460px;color:#fff}
+
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;margin-bottom:20px;border:1px solid rgba(76,175,80,.35);border-radius:30px;background:rgba(76,175,80,.08);color:#8fe39a;font-size:.72rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.hero-badge i{color:var(--lime);font-size:.8rem}
+
+.hero-brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.hero-brand-circle{width:96px;height:96px;display:grid;place-items:center;background:#fff;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px rgba(76,175,80,.18)}
+.hero-brand-circle img{width:76px;height:72px;object-fit:contain}
+.brand-name{font:800 1.05rem Poppins;color:#fff}
+.brand-name span{color:#4caf50}
+.brand-sub{font-size:.66rem;color:#59c664;font-weight:600;letter-spacing:.3px}
+.hero-title{font-size:clamp(1.8rem,3.5vw,2.3rem);line-height:1.2;letter-spacing:-.4px}
+.hero-desc{max-width:400px;margin-top:17px;color:#ffffffba;line-height:1.8;font-size:.95rem}
+
+/* ===== SIGNUP CARD ===== */
+.card-wrap{position:relative;z-index:1;width:min(480px,100%);max-width:480px;min-width:0;flex-shrink:0}
+.signup-card{position:relative;width:100%;max-width:100%;overflow:hidden;background:rgba(255,255,255,.98);padding:36px;border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.05);animation:cardIn .6s ease-out}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.signup-card::before{content:"";position:absolute;top:-1px;left:18px;right:18px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg, var(--green), var(--lime))}
+
+.card-icon-badge{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 14px;border-radius:14px;background:linear-gradient(135deg, var(--green), var(--green-deep));box-shadow:0 8px 20px rgba(40,167,69,.35);color:#fff;font-size:1.3rem}
+
+.card-title{text-align:center;font-size:1.45rem;font-weight:800;margin-bottom:4px;color:#111}
+.card-subtitle{text-align:center;color:var(--muted);font-size:.8rem;margin-bottom:22px}
+
+.error-box,.success-box{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:9px;margin-bottom:16px;font-size:.82rem;animation:cardIn .35s ease-out}
+.error-box{background:#fce4ec;color:#c62828;border-left:3px solid #e91e63}
+.success-box{background:#e8f5e9;color:#1b5e20;border-left:3px solid #28a745}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px;min-width:0}
+.field,.input-wrap{min-width:0}
+.field label{display:block;font-size:.78rem;font-weight:600;color:#444;margin-bottom:6px}
+.input-wrap{display:flex;align-items:center;gap:8px;border:1.5px solid #e8e8e8;border-radius:11px;padding:0 12px;background:#fafafa;transition:border-color .2s, box-shadow .2s, background .2s}
+.input-wrap:focus-within{border-color:var(--green);background:#fff;box-shadow:0 0 0 4px rgba(40,167,69,.1)}
+.input-wrap i{color:#bfc7c2;font-size:.92rem;transition:color .2s}
+.input-wrap:focus-within i{color:var(--green)}
+.input-wrap input,.input-wrap select{min-width:0;width:100%;flex:1;border:0;outline:0;background:transparent;padding:12px 0;font:inherit;font-size:.85rem;color:#222}
+
+.toggle-pw{cursor:pointer}
+.toggle-pw:hover{color:var(--green)}
+
+.val-msg{display:none;font-size:.68rem;margin-top:4px}
+.val-msg.show{display:block}
+.val-error{color:#e53935}
+.val-ok{color:#28a745}
+
+.strength-bar{display:flex;gap:3px;margin-top:6px}
+.seg{flex:1;height:3px;border-radius:3px;background:#e0e0e0;transition:background .2s}
+
+.btn-signup{position:relative;width:100%;margin:16px 0 0;padding:14px;border:0;border-radius:11px;background:linear-gradient(135deg, var(--green), var(--green-deep));color:#fff;font:700 .98rem Poppins;cursor:pointer;box-shadow:0 8px 20px rgba(40,167,69,.32);transition:transform .15s, box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-signup:hover{box-shadow:0 10px 26px rgba(40,167,69,.42);transform:translateY(-1px)}
+.btn-signup:active{transform:translateY(0)}
+
+.btn-signup .spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;position:absolute}
+.btn-signup.loading .btn-text{opacity:.001}
+.btn-signup.loading .spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.login-row{margin-top:18px;text-align:center;font-size:.84rem;color:#888}
+.login-row a{color:var(--green);font-weight:700;text-decoration:none}
+.login-row a:hover{text-decoration:underline}
+
+.secure-note{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;padding-top:16px;border-top:1px solid #eef2ef;color:#9aa8a1;font-size:.72rem}
+.secure-note i{color:var(--green)}
+
+/* ===== FEATURES BAR ===== */
+.features-bar{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:22px 7%;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border-top:1px solid rgba(255,255,255,.06);color:#fff}
+.feat-item{display:flex;align-items:center;gap:12px}
+.feat-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:rgba(76,175,80,.14);color:#4caf50;font-size:1.15rem}
+.feat-title{font-size:.82rem;font-weight:700}
+.feat-desc{font-size:.7rem;color:#ffffff99}
+
+@media(max-width:900px){
+  .navbar{padding:0 20px}
+  .hero{min-height:auto}
+  .hero-content{flex-direction:column;align-items:stretch;padding:105px 20px 35px}
+  .hero-text,.card-wrap{width:100%;max-width:620px;margin:auto}
+  .signup-card{padding:30px 26px}
+  .form-grid{grid-template-columns:1fr}
+  .features-bar{grid-template-columns:repeat(2,1fr);padding:18px 20px}
+}
+
+@media(max-width:560px){
+  .navbar{padding:0 16px}
+  .nav-links{gap:10px}
+  .nav-links a{font-size:.72rem}
+  .nav-signup{padding:7px 10px!important}
+  .hero-content{padding:92px 16px 28px}
+  .signup-card{padding:25px 18px;border-radius:16px}
+  .card-title{font-size:1.3rem}
+  .features-bar{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="nav-logo-circle">
+      <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="CleanGuard AI">
+    </div>
+    <div class="nav-brand">CleanGuard <span>AI</span></div>
+  </div>
+
+  <div class="nav-links">
+    <a th:href="@{/login}">Home</a>
+    <a th:href="|@{/login}#about|" href="/login#about">About</a>
+    <a th:href="|@{/login}#features|" href="/login#features">Features</a>
+    <a th:href="|@{/login}#contact|" href="/login#contact">Contact</a>
+    <a th:href="@{/login}">Login</a>
+    <a th:href="@{/signup}" class="nav-signup">Sign Up</a>
+  </div>
+</nav>
+
+<div class="hero">
+<svg class="hero-illustration" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<title>CleanGuard AI hero illustration: AI camera detecting illegal dumping in real time</title>
+<style>
+  @keyframes camBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  #camLight { animation: camBlink 1.6s ease-in-out infinite; }
+
+  /* Narrative sequence: person walks in -> drops trash -> camera detects -> alert turns red -> resets. 10s loop. */
+  @keyframes personWalk {
+    0%   { transform: translate(210px, 340px); opacity: 1; }
+    22%  { transform: translate(300px, 340px); opacity: 1; }
+    62%  { transform: translate(300px, 340px); opacity: 1; }
+    82%  { transform: translate(430px, 340px); opacity: 1; }
+    92%  { transform: translate(430px, 340px); opacity: 0; }
+    100% { transform: translate(210px, 340px); opacity: 0; }
+  }
+  #walkPerson { animation: personWalk 10s ease-in-out infinite; }
+
+  @keyframes armThrow {
+    0%, 20% { transform: rotate(0deg); }
+    26%     { transform: rotate(-55deg); }
+    32%, 100% { transform: rotate(-55deg); }
+  }
+  #throwArm { animation: armThrow 10s ease-in-out infinite; transform-origin: 8px -18px; }
+
+  @keyframes trashDrop {
+    0%, 24%  { opacity: 0; transform: translate(318px, 335px) rotate(0deg); }
+    28%      { opacity: 1; transform: translate(318px, 335px) rotate(0deg); }
+    36%      { opacity: 1; transform: translate(300px, 398px) rotate(120deg); }
+    40%, 85% { opacity: 1; transform: translate(300px, 400px) rotate(140deg); }
+    92%, 100%{ opacity: 0; transform: translate(300px, 400px) rotate(140deg); }
+  }
+  #trashItem { animation: trashDrop 10s ease-in-out infinite; }
+
+  @keyframes scanAppear {
+    0%, 33%   { opacity: 0; }
+    38%, 84%  { opacity: 1; }
+    90%, 100% { opacity: 0; }
+  }
+  @keyframes scanColor {
+    0%, 40%   { stroke: #7fe0ff; }
+    50%, 84%  { stroke: #ff5252; }
+    90%, 100% { stroke: #7fe0ff; }
+  }
+  #scanBoxRect { animation: scanAppear 10s ease-in-out infinite, scanColor 10s ease-in-out infinite, scanPulse 0.9s ease-in-out infinite; }
+  @keyframes scanPulse { 0%,100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.4; } }
+
+  @keyframes beamColor {
+    0%, 40%  { fill: url(#beamCyan); }
+    50%, 84% { fill: url(#beamRed); }
+    90%,100% { fill: url(#beamCyan); }
+  }
+  #beamPath { animation: beamColor 10s ease-in-out infinite; }
+
+  /* Red warning-light glow (like a vehicle beacon) instead of text, timed to when trash lands */
+  @keyframes warnGlow {
+    0%, 38%   { opacity: 0; r: 8px; }
+    41%       { opacity: 0.9; r: 46px; }
+    45%       { opacity: 0.2; r: 30px; }
+    48%       { opacity: 0.9; r: 46px; }
+    52%, 84%  { opacity: 0.55; r: 34px; }
+    90%,100%  { opacity: 0; r: 8px; }
+  }
+  #warnLight { animation: warnGlow 10s ease-in-out infinite; }
+
+  @keyframes alertTextShow {
+    0%, 38%   { opacity: 0; transform: translate(300px, 368px) scale(0.85); }
+    42%       { opacity: 1; transform: translate(300px, 368px) scale(1); }
+    83%       { opacity: 1; transform: translate(300px, 368px) scale(1); }
+    88%,100%  { opacity: 0; transform: translate(300px, 368px) scale(0.85); }
+  }
+  #alertText { animation: alertTextShow 10s ease-in-out infinite; }
+
+  /* Police-style red beacon strobe on top of the camera, active during the detection/alert window */
+  @keyframes beaconStrobe {
+    0%, 39%   { opacity: 0; }
+    40%       { opacity: 1; }
+    42%       { opacity: 0.1; }
+    44%       { opacity: 1; }
+    46%       { opacity: 0.1; }
+    50%       { opacity: 1; }
+    54%       { opacity: 0.15; }
+    58%       { opacity: 1; }
+    62%       { opacity: 0.15; }
+    66%       { opacity: 1; }
+    70%       { opacity: 0.15; }
+    74%       { opacity: 1; }
+    78%       { opacity: 0.15; }
+    82%       { opacity: 1; }
+    85%, 100% { opacity: 0; }
+  }
+  #beaconLight { animation: beaconStrobe 10s ease-in-out infinite; }
+</style>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#0c2b1a"/>
+<stop offset="45%" stop-color="#154a2c"/>
+<stop offset="100%" stop-color="#2f7a4a"/>
+</linearGradient>
+<linearGradient id="roadG" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#37453d"/>
+<stop offset="100%" stop-color="#20281f"/>
+</linearGradient>
+<radialGradient id="beamCyan" cx="0.5" cy="0" r="1">
+<stop offset="0%" stop-color="#7fe0ff" stop-opacity="0.5"/>
+<stop offset="100%" stop-color="#7fe0ff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beamRed" cx="0.5" cy="0" r="1">
+<stop offset="0%" stop-color="#ff5252" stop-opacity="0.55"/>
+<stop offset="100%" stop-color="#ff5252" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="warnGlowGrad" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0%" stop-color="#ff5252" stop-opacity="0.9"/>
+<stop offset="60%" stop-color="#ff5252" stop-opacity="0.35"/>
+<stop offset="100%" stop-color="#ff5252" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="truckBody" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#2fa855"/>
+<stop offset="100%" stop-color="#1f7a3d"/>
+</linearGradient>
+<linearGradient id="leftFade" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#071407" stop-opacity="0.85"/>
+<stop offset="55%" stop-color="#071407" stop-opacity="0.35"/>
+<stop offset="100%" stop-color="#071407" stop-opacity="0"/>
+</linearGradient>
+</defs>
+
+<rect x="0" y="0" width="1000" height="620" fill="url(#sky)"/>
+
+<g opacity="0.55">
+<rect x="20" y="230" width="46" height="180" fill="#0f2418"/>
+<rect x="80" y="190" width="34" height="220" fill="#123321"/>
+<rect x="130" y="250" width="40" height="160" fill="#0f2418"/>
+<polygon points="150,250 170,250 160,225" fill="#0f2418"/>
+<rect x="790" y="200" width="42" height="210" fill="#123321"/>
+<rect x="845" y="240" width="34" height="170" fill="#0f2418"/>
+<rect x="895" y="180" width="46" height="230" fill="#123321"/>
+<polygon points="895,180 941,180 918,150" fill="#123321"/>
+<rect x="950" y="255" width="30" height="155" fill="#0f2418"/>
+</g>
+
+<circle cx="500" cy="120" r="46" fill="#d8f5b8" opacity="0.25"/>
+
+<rect x="0" y="405" width="1000" height="215" fill="url(#roadG)"/>
+<rect x="0" y="405" width="1000" height="10" fill="#4a5a4f"/>
+<g fill="#e7e7d8" opacity="0.55">
+<rect x="40" y="470" width="60" height="8" rx="3"/>
+<rect x="150" y="470" width="60" height="8" rx="3"/>
+<rect x="260" y="470" width="60" height="8" rx="3"/>
+<rect x="640" y="470" width="60" height="8" rx="3"/>
+<rect x="750" y="470" width="60" height="8" rx="3"/>
+<rect x="860" y="470" width="60" height="8" rx="3"/>
+</g>
+
+<g>
+<circle cx="150" cy="360" r="60" fill="#2f8a52"/>
+<circle cx="110" cy="380" r="42" fill="#33994f"/>
+<circle cx="195" cy="385" r="46" fill="#33994f"/>
+<rect x="143" y="405" width="14" height="45" fill="#5c4327"/>
+</g>
+<g>
+<circle cx="900" cy="345" r="52" fill="#2f8a52"/>
+<circle cx="945" cy="368" r="38" fill="#33994f"/>
+<rect x="893" y="392" width="12" height="40" fill="#5c4327"/>
+</g>
+
+<g>
+<rect x="475" y="130" width="8" height="230" fill="#25352b"/>
+<rect x="450" y="108" width="58" height="34" rx="6" fill="#0f1a10"/>
+<circle id="camLight" cx="479" cy="125" r="10" fill="#7fe0ff"/>
+<circle cx="479" cy="125" r="4" fill="#0f1a10"/>
+<path id="beamPath" d="M300 405 L455 118 L505 118 L370 415 Z"/>
+<rect id="scanBoxRect" x="270" y="380" width="120" height="60" rx="4" fill="none" stroke="#7fe0ff" stroke-width="2.5" stroke-dasharray="7 6"/>
+
+<g id="beaconLight">
+  <ellipse cx="479" cy="103" rx="16" ry="4" fill="#5a1414"/>
+  <path d="M465 103 Q465 90 479 90 Q493 90 493 103 Z" fill="#ff2e2e"/>
+  <ellipse cx="479" cy="95" rx="8" ry="4" fill="#ff9d9d" opacity="0.8"/>
+  <circle cx="479" cy="96" r="26" fill="#ff2e2e" opacity="0.28"/>
+</g>
+</g>
+
+<circle id="warnLight" cx="300" cy="400" r="8" fill="url(#warnGlowGrad)"/>
+
+<g id="alertText">
+  <rect x="-26" y="-14" width="52" height="24" rx="12" fill="#ff2e2e"/>
+  <text x="0" y="4" font-family="Arial, sans-serif" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Alert</text>
+</g>
+
+<g>
+<rect x="580" y="330" width="220" height="80" rx="8" fill="url(#truckBody)"/>
+<rect x="770" y="300" width="70" height="60" rx="6" fill="#1f7a3d"/>
+<rect x="782" y="312" width="34" height="24" rx="3" fill="#bfe8d0"/>
+<rect x="580" y="316" width="60" height="94" rx="6" fill="#186c37"/>
+<rect x="592" y="330" width="36" height="30" rx="3" fill="#134f29"/>
+<circle cx="620" cy="418" r="18" fill="#1c231d"/>
+<circle cx="620" cy="418" r="7" fill="#7a8a7f"/>
+<circle cx="770" cy="418" r="18" fill="#1c231d"/>
+<circle cx="770" cy="418" r="7" fill="#7a8a7f"/>
+<rect x="640" y="345" width="120" height="10" fill="#c8f060" opacity="0.85"/>
+<text x="660" y="380" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#eafff0">CLEAN CITY</text>
+</g>
+
+<g>
+<rect x="120" y="330" width="60" height="80" rx="6" fill="#1f9139"/>
+<rect x="112" y="316" width="76" height="18" rx="4" fill="#28a745"/>
+<circle cx="150" cy="360" r="14" fill="none" stroke="#eafff0" stroke-width="2.5"/>
+<path d="M143 355 l7 -6 l7 6 M143 365 l7 6 l7 -6" stroke="#eafff0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</g>
+<g>
+<rect x="195" y="335" width="56" height="75" rx="6" fill="#c8f060"/>
+<rect x="188" y="322" width="70" height="17" rx="4" fill="#a9cf4a"/>
+<circle cx="223" cy="365" r="13" fill="none" stroke="#173a1e" stroke-width="2.2"/>
+<path d="M217 360 l6 -5 l6 5 M217 369 l6 5 l6 -5" stroke="#173a1e" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g>
+
+<!-- Walking person who drops trash -->
+<g id="walkPerson">
+<circle cx="8" cy="-40" r="9" fill="#e0b088"/>
+<path d="M-7 -26 q15 -8 30 0 l-3 40 q-12 6 -24 0 z" fill="#0f6b38"/>
+<line x1="-2" y1="14" x2="-8" y2="46" stroke="#274c33" stroke-width="6" stroke-linecap="round"/>
+<line x1="18" y1="14" x2="24" y2="46" stroke="#274c33" stroke-width="6" stroke-linecap="round"/>
+<line x1="-7" y1="-18" x2="-20" y2="0" stroke="#e0b088" stroke-width="5" stroke-linecap="round"/>
+<g id="throwArm">
+  <line x1="23" y1="-18" x2="38" y2="-4" stroke="#e0b088" stroke-width="5" stroke-linecap="round"/>
+</g>
+</g>
+
+<!-- Dropped trash item -->
+<g id="trashItem">
+<circle r="9" fill="#c8f060" stroke="#173a1e" stroke-width="1.5"/>
+<path d="M-4 -3 L4 3 M-4 3 L4 -3" stroke="#173a1e" stroke-width="1.3"/>
+</g>
+
+<rect x="0" y="0" width="620" height="620" fill="url(#leftFade)"/>
+</svg>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-badge">
+        <i class="bi bi-stars"></i> AI-Powered Monitoring Platform
+      </div>
+
+      <div class="hero-brand">
+        <div class="hero-brand-circle">
+          <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="CleanGuard AI">
+        </div>
+        <div>
+          <div class="brand-name">CleanGuard <span>AI</span></div>
+          <div class="brand-sub">AI Waste Monitoring System</div>
+        </div>
+      </div>
+
+      <h1 class="hero-title">
+        AI-Based Smart Waste<br>
+        Disposal <span class="green">Prevention</span><br>
+        and Monitoring System
+      </h1>
+
+      <p class="hero-desc">
+        Join CleanGuard AI and help build a cleaner, smarter city with
+        AI-powered waste detection and real-time monitoring.
+      </p>
+    </div>
+
+    <div class="card-wrap">
+      <div class="signup-card">
+        <div class="card-icon-badge"><i class="bi bi-person-plus-fill"></i></div>
+        <div class="card-title">Create an Account</div>
+        <div class="card-subtitle">Join the CleanGuard AI monitoring network</div>
+
+        <div class="error-box" th:if="${error}">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span th:text="${error}"></span>
+        </div>
+
+        <div class="success-box" th:if="${success}">
+          <i class="bi bi-check-circle-fill"></i>
+          <span th:text="${success}"></span>
+        </div>
+
+        <form th:action="@{/signup}" method="post" id="signupForm" onsubmit="return validateForm()">
+          <div class="form-grid">
+            <div class="field">
+              <label>Full Name</label>
+              <div class="input-wrap">
+                <i class="bi bi-person"></i>
+                <input type="text" name="fullName" id="fullName"
+                       placeholder="Enter full name" required>
+              </div>
+              <div class="val-msg val-error" id="nameMsg">Enter your full name</div>
+            </div>
+
+            <div class="field">
+              <label>Email</label>
+              <div class="input-wrap">
+                <i class="bi bi-envelope"></i>
+                <input type="email" name="email" id="email"
+                       placeholder="Enter your email" required>
+              </div>
+              <div class="val-msg val-error" id="emailMsg">Enter a valid email</div>
+            </div>
+
+            <div class="field">
+              <label>Mobile Number</label>
+              <div class="input-wrap">
+                <i class="bi bi-phone"></i>
+                <input type="tel" name="mobile" id="mobile"
+                       placeholder="10 digit number"
+                       maxlength="10" required>
+              </div>
+              <div class="val-msg val-error" id="mobileMsg">Must be 10 digits</div>
+            </div>
+
+            <div class="field">
+              <label>Role</label>
+              <div class="input-wrap">
+                <i class="bi bi-shield-check"></i>
+                <select name="role" required>
+                  <option value="USER">User</option>
+                  <option value="OFFICER">Field Officer</option>
+                  <option value="ADMIN">Admin</option>
+                  <option value="VIEWER">Viewer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Password</label>
+              <div class="input-wrap">
+                <i class="bi bi-lock"></i>
+                <input type="password" name="password" id="password"
+                       placeholder="Min 8 characters"
+                       required oninput="checkStrength(this.value)">
+                <i class="bi bi-eye toggle-pw" id="tp1"
+                   onclick="togglePw('password','tp1')"></i>
+              </div>
+
+              <div class="strength-bar">
+                <div class="seg" id="s1"></div>
+                <div class="seg" id="s2"></div>
+                <div class="seg" id="s3"></div>
+                <div class="seg" id="s4"></div>
+              </div>
+
+              <div class="val-msg val-error" id="pwMsg">Min 8 characters</div>
+            </div>
+
+            <div class="field">
+              <label>Confirm Password</label>
+              <div class="input-wrap">
+                <i class="bi bi-lock-fill"></i>
+                <input type="password" name="confirmPassword" id="confirmPassword"
+                       placeholder="Re-enter password"
+                       required oninput="checkMatch()">
+                <i class="bi bi-eye toggle-pw" id="tp2"
+                   onclick="togglePw('confirmPassword','tp2')"></i>
+              </div>
+              <div class="val-msg" id="matchMsg"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-signup" id="signupBtn">
+            <span class="btn-text"><i class="bi bi-person-check-fill"></i> Sign Up</span>
+            <span class="spinner"></span>
+          </button>
+        </form>
+
+        <div class="login-row">
+          Already have an account?
+          <a th:href="@{/login}">Login</a>
+        </div>
+
+        <div class="secure-note">
+          <i class="bi bi-lock-fill"></i> Your data is encrypted and secure
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-bar">
+    <div class="feat-item">
+      <div class="feat-icon"><i class="bi bi-cpu-fill"></i></div>
+      <div>
+        <div class="feat-title">AI Detection</div>
+        <div class="feat-desc">Smart waste detection</div>
+      </div>
+    </div>
+
+    <div class="feat-item">
+      <div class="feat-icon"><i class="bi bi-volume-up-fill"></i></div>
+      <div>
+        <div class="feat-title">Voice Alerts</div>
+        <div class="feat-desc">Instant voice notifications</div>
+      </div>
+    </div>
+
+    <div class="feat-item">
+      <div class="feat-icon"><i class="bi bi-geo-alt-fill"></i></div>
+      <div>
+        <div class="feat-title">GPS Tracking</div>
+        <div class="feat-desc">Real-time location tracking</div>
+      </div>
+    </div>
+
+    <div class="feat-item">
+      <div class="feat-icon"><i class="bi bi-bar-chart-fill"></i></div>
+      <div>
+        <div class="feat-title">Dashboard</div>
+        <div class="feat-desc">Analytics and reporting</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePw(fid, iid) {
+  const pw = document.getElementById(fid);
+  const icon = document.getElementById(iid);
+
+  if (pw.type === "password") {
+    pw.type = "text";
+    icon.classList.replace("bi-eye", "bi-eye-slash");
+  } else {
+    pw.type = "password";
+    icon.classList.replace("bi-eye-slash", "bi-eye");
+  }
+}
+
+function checkStrength(val) {
+  const colors = ["#e74c3c", "#f39c12", "#3498db", "#28a745"];
+  let score = 0;
+
+  if (val.length >= 8) score++;
+  if (val.length >= 12) score++;
+  if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+
+  ["s1", "s2", "s3", "s4"].forEach((id, index) => {
+    document.getElementById(id).style.background =
+      index < score ? colors[score - 1] : "#e0e0e0";
+  });
+}
+
+function checkMatch() {
+  const pw = document.getElementById("password").value;
+  const cpw = document.getElementById("confirmPassword").value;
+  const msg = document.getElementById("matchMsg");
+
+  if (cpw.length > 0) {
+    msg.classList.add("show");
+
+    if (pw === cpw) {
+      msg.textContent = "Passwords match";
+      msg.className = "val-msg val-ok show";
+    } else {
+      msg.textContent = "Passwords do not match";
+      msg.className = "val-msg val-error show";
+    }
+  }
+}
+
+function validateForm() {
+  let valid = true;
+
+  const name = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const pw = document.getElementById("password").value;
+  const cpw = document.getElementById("confirmPassword").value;
+
+  const setValidation = (id, isValid) => {
+    document.getElementById(id).classList.toggle("show", !isValid);
+    if (!isValid) valid = false;
+  };
+
+  setValidation("nameMsg", name.length >= 2);
+  setValidation("emailMsg", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  setValidation("mobileMsg", /^[0-9]{10}$/.test(mobile));
+  setValidation("pwMsg", pw.length >= 8);
+
+  if (pw !== cpw) {
+    const matchMsg = document.getElementById("matchMsg");
+    matchMsg.textContent = "Passwords do not match";
+    matchMsg.className = "val-msg val-error show";
+    valid = false;
+  }
+
+  if (valid) {
+    const btn = document.getElementById("signupBtn");
+    btn.classList.add("loading");
+    btn.disabled = true;
+  }
+
+  return valid;
+}
+</script>
+</body>
+</html>

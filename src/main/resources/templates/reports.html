@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{reports.browserTitle}">Reports - CleanGuard AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+
+    .sidebar { width: 230px; min-width: 230px; background: #1a1f2e; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .brand-icon { width: 42px; height: 42px; background: #28a745; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .brand-text .title { font-size: 1rem; font-weight: 700; color: #fff; }
+    .brand-text .subtitle { font-size: 0.65rem; color: #aab; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .user-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #fff; border: 2px solid #28a745; flex-shrink: 0; }
+    .user-info .name { font-size: 0.9rem; font-weight: 600; color: #fff; }
+    .user-status { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #aab; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #28a745; }
+    .sidebar-section-label { font-size: 0.65rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 1.2px; padding: 16px 16px 6px; }
+    .sidebar-nav { list-style: none; padding: 0 8px; }
+    .sidebar-nav li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #aab; text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+    .sidebar-nav li a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .sidebar-nav li a i { font-size: 1rem; width: 18px; }
+    .sidebar-promo { margin: 16px; background: linear-gradient(135deg,#1a3c2e,#0f5132); border-radius: 12px; padding: 16px; text-align: center; margin-top: auto; }
+    .sidebar-promo p { font-size: 0.8rem; color: #cde; margin-bottom: 4px; }
+    .sidebar-promo .promo-highlight { font-size: 1rem; font-weight: 700; color: #5bde8e; }
+
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { background: #fff; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; padding: 0 24px; height: 60px; gap: 16px; flex-shrink: 0; }
+    .search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f4f6f9; border-radius: 8px; padding: 7px 14px; gap: 8px; }
+    .search-bar input { border: none; background: transparent; outline: none; font-size: 0.88rem; color: #555; width: 100%; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; background: #f4f6f9; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; color: #555; }
+    .badge-dot { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+    .badge-red { background: #e74c3c; } .badge-green { background: #28a745; }
+    .topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .topbar-user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; }
+    .topbar-user .name { font-size: 0.88rem; font-weight: 600; color: #222; }
+    .topbar-user .role { font-size: 0.72rem; color: #888; }
+
+    .page-content { flex: 1; overflow-y: auto; padding: 24px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 700; color: #1a1f2e; }
+    .page-header p { font-size: 0.85rem; color: #888; }
+
+    .header-actions { display: flex; gap: 10px; }
+    .btn-outline-g { border: 1.5px solid #28a745; color: #28a745; background: #fff; border-radius: 8px; padding: 8px 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-outline-g:hover { background: #f0faf3; }
+    .btn-g { background: #28a745; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-g:hover { background: #218838; }
+
+    .filter-bar { background: #fff; border-radius: 12px; padding: 16px 20px; display: flex; gap: 14px; align-items: center; margin-bottom: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); flex-wrap: wrap; }
+    .filter-bar label { font-size: 0.78rem; font-weight: 600; color: #666; margin-bottom: 4px; display: block; }
+    .filter-bar select, .filter-bar input[type="date"] { border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; color: #444; outline: none; background: #f9f9f9; }
+    .filter-bar select:focus, .filter-bar input:focus { border-color: #28a745; }
+
+    .stat-cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 20px; }
+    .stat-card { border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+    .stat-card.green { background: linear-gradient(135deg,#27ae60,#2ecc71); }
+    .stat-card.red   { background: linear-gradient(135deg,#e74c3c,#ff6b6b); }
+    .stat-card.blue  { background: linear-gradient(135deg,#2980b9,#3498db); }
+    .stat-card.purple{ background: linear-gradient(135deg,#8e44ad,#9b59b6); }
+    .stat-card .label { font-size: 0.78rem; opacity: 0.9; margin-bottom: 4px; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 700; }
+    .stat-card .icon-circle { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+
+    .table-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .table-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .table-card h5 { font-size: 1rem; font-weight: 700; color: #1a1f2e; }
+    .reports-table { width: 100%; border-collapse: collapse; }
+    .reports-table th { font-size: 0.75rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 12px; text-align: left; border-bottom: 2px solid #f0f0f0; }
+    .reports-table td { padding: 12px 12px; font-size: 0.83rem; color: #333; border-bottom: 1px solid #f8f8f8; vertical-align: middle; }
+    .reports-table tr:hover td { background: #f9fef9; }
+    .reports-table tr:last-child td { border-bottom: none; }
+
+    .badge-status { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .badge-generated { background: #d1e7dd; color: #0a3622; }
+    .badge-pending   { background: #fff3cd; color: #856404; }
+    .badge-failed    { background: #f8d7da; color: #842029; }
+
+    .report-type-icon { font-size: 1.2rem; margin-right: 6px; }
+
+    .action-btns { display: flex; gap: 6px; }
+    .act-btn { width: 28px; height: 28px; border-radius: 6px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; text-decoration: none; }
+    .act-btn.download { background: #e8f5e9; color: #28a745; }
+    .act-btn.download:disabled { background: #f0f0f0; color: #aaa; cursor: not-allowed; opacity: 0.7; }
+    .act-btn.view     { background: #e3f2fd; color: #2196f3; }
+    .act-btn.delete   { background: #fce4ec; color: #e91e63; }
+
+    .pagination { display: flex; gap: 6px; margin-top: 16px; justify-content: flex-end; }
+    .pg-btn { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid #e0e0e0; background: #fff; color: #555; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .pg-btn.active { background: #28a745; border-color: #28a745; color: #fff; }
+    .pg-btn:hover:not(.active) { border-color: #28a745; color: #28a745; }
+  </style>
+  <th:block th:replace="~{fragments/theme :: themeStyle}"></th:block>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/theme :: themeScript}"></th:block>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div class="brand-text">
+      <div class="title" th:text="#{app.name}">CleanGuard AI</div>
+      <div class="subtitle" th:text="#{app.subtitle}">AI Waste Monitoring System</div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">👩</div>
+    <div class="user-info">
+      <div class="name" th:text="${userName}">Admin User</div>
+      <div class="user-status"><span class="status-dot"></span> <span th:text="#{sidebar.status.online}">Online</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section-label" th:text="#{sidebar.section.mainMenu}">Main Menu</div>
+  <ul class="sidebar-nav">
+    <li><a href="/dashboard"><i class="bi bi-grid-1x2-fill"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+    <li><a href="/monitoring"><i class="bi bi-camera-video"></i> <span th:text="#{nav.monitoring}">Live Monitoring</span></a></li>
+    <li><a href="/incidents"><i class="bi bi-exclamation-triangle"></i> <span th:text="#{nav.incidents}">Incidents</span></a></li>
+    <li><a href="/analytics"><i class="bi bi-bar-chart-line"></i> <span th:text="#{nav.analytics}">Analytics</span></a></li>
+    <li><a href="/reports" class="active"><i class="bi bi-file-earmark-text"></i> <span th:text="#{nav.reports}">Reports</span></a></li>
+    <li><a href="/users"><i class="bi bi-people"></i> <span th:text="#{nav.users}">Users</span></a></li>
+    <li><a href="/notifications"><i class="bi bi-bell"></i> <span th:text="#{nav.notifications}">Notifications</span></a></li>
+    <li><a href="/profile"><i class="bi bi-person"></i> <span th:text="#{nav.profile}">Profile</span></a></li>
+    <li><a href="/settings"><i class="bi bi-gear"></i> <span th:text="#{nav.settings}">Settings</span></a></li>
+    <li><a href="/logout"><i class="bi bi-box-arrow-left"></i> <span th:text="#{nav.logout}">Logout</span></a></li>
+  </ul>
+  <div class="sidebar-promo">
+    <div style="font-size:2rem;">🏙️</div>
+    <p th:text="#{sidebar.promo.title}">Make Our City</p>
+    <div class="promo-highlight" th:text="#{sidebar.promo.highlight}">Clean &amp; Green 🌿</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrapper">
+  <div class="topbar">
+    <i class="bi bi-list" style="font-size:1.3rem;color:#555;cursor:pointer;" onclick="toggleSidebar()"></i>
+    <div class="search-bar">
+      <i class="bi bi-search" style="color:#aaa;"></i>
+      <input type="text" id="topbarReportSearch" oninput="applyReportFilters()" th:placeholder="#{reports.search.placeholder}" placeholder="Search reports...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-bell"></i><span class="badge-dot badge-red" th:text="${unreadNotificationCount}">5</span></div>
+      <div class="icon-btn" onclick="window.location.href='/notifications'"><i class="bi bi-envelope"></i><span class="badge-dot badge-green" th:text="${unreadNotificationCount}">3</span></div>
+      <div class="topbar-user" onclick="window.location.href='/profile'">
+        <div class="av">👩</div>
+        <div><div class="name" th:text="${userName}">Admin User</div><div class="role" th:text="${userRole}">Administrator</div></div>
+        <i class="bi bi-chevron-down" style="font-size:0.75rem;color:#888;"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="page-header">
+      <div>
+        <h2 th:text="#{reports.title}">Reports</h2>
+        <p th:text="#{reports.subtitle}">Generate, download and manage all system reports.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline-g" onclick="applyReportFilters()"><i class="bi bi-funnel"></i> <span th:text="#{reports.filter.button}">Filter</span></button>
+        <button class="btn-g" onclick="showGenerateModal()"><i class="bi bi-plus-lg"></i> <span th:text="#{reports.generate.button}">Generate Report</span></button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div>
+        <label th:text="#{reports.filter.type.label}">Report Type</label>
+        <select id="reportTypeFilter" onchange="applyReportFilters()">
+          <option value="ALL" th:text="#{reports.filter.type.all}">All Types</option>
+          <option value="INCIDENT" th:text="#{reports.filter.type.incident}">Incident Report</option>
+          <option value="ANALYTICS" th:text="#{reports.filter.type.analytics}">Analytics Report</option>
+          <option value="ZONE" th:text="#{reports.filter.type.zone}">Zone Report</option>
+          <option value="OFFICER" th:text="#{reports.filter.type.officer}">Officer Report</option>
+        </select>
+      </div>
+      <div>
+        <label th:text="#{reports.filter.dateFrom.label}">Date From</label>
+        <input type="date" id="reportDateFrom" onchange="applyReportFilters()">
+      </div>
+      <div>
+        <label th:text="#{reports.filter.dateTo.label}">Date To</label>
+        <input type="date" id="reportDateTo" onchange="applyReportFilters()">
+      </div>
+      <div>
+        <label th:text="#{reports.filter.status.label}">Status</label>
+        <select id="reportStatusFilter" onchange="applyReportFilters()">
+          <option value="ALL" th:text="#{reports.filter.status.all}">All Status</option>
+          <option value="GENERATED" th:text="#{reports.filter.status.generated}">Generated</option>
+          <option value="PENDING" th:text="#{reports.filter.status.pending}">Pending</option>
+          <option value="FAILED" th:text="#{reports.filter.status.failed}">Failed</option>
+        </select>
+      </div>
+      <div style="margin-top:18px;">
+        <button class="btn-g" onclick="applyReportFilters()"><i class="bi bi-search"></i> <span th:text="#{reports.filter.search.button}">Search</span></button>
+      </div>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card green">
+        <div><div class="label" th:text="#{reports.stat.total.label}">Total Reports</div><div class="value" th:text="${totalReports}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-file-earmark-text"></i></div>
+      </div>
+      <div class="stat-card blue">
+        <div><div class="label" th:text="#{reports.stat.generated.label}">Generated</div><div class="value" th:text="${generatedReports}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-check-circle"></i></div>
+      </div>
+      <div class="stat-card red">
+        <div><div class="label" th:text="#{reports.stat.pending.label}">Pending</div><div class="value" th:text="${pendingReports}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-hourglass-split"></i></div>
+      </div>
+      <div class="stat-card purple">
+        <div><div class="label" th:text="#{reports.stat.downloads.label}">Downloads</div><div class="value" th:text="${totalDownloads}">0</div></div>
+        <div class="icon-circle"><i class="bi bi-download"></i></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h5 th:text="#{reports.table.title}">All Reports</h5>
+        <div class="header-actions">
+          <button class="btn-outline-g" onclick="exportAllReports()"><i class="bi bi-download"></i> <span th:text="#{reports.table.exportAll}">Export All</span></button>
+        </div>
+      </div>
+      <table class="reports-table">
+        <thead>
+          <tr>
+            <th th:text="#{reports.table.col.number}">#</th>
+            <th th:text="#{reports.table.col.name}">Report Name</th>
+            <th th:text="#{reports.table.col.type}">Type</th>
+            <th th:text="#{reports.table.col.generatedBy}">Generated By</th>
+            <th th:text="#{reports.table.col.date}">Date</th>
+            <th th:text="#{reports.table.col.size}">Size</th>
+            <th th:text="#{reports.table.col.status}">Status</th>
+            <th th:text="#{reports.table.col.actions}">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="reportsTableBody">
+
+          <tr th:if="${#lists.isEmpty(reports)}">
+            <td colspan="8" style="text-align:center;padding:30px;color:#888;" th:text="#{reports.table.empty}">No reports found in database</td>
+          </tr>
+
+          <tr class="report-row" th:each="report : ${reports}"
+              th:attr="data-type=${report.reportType},data-status=${report.status},
+                       data-date=${report.generatedAt != null ? #temporals.format(report.generatedAt,'yyyy-MM-dd') : ''},
+                       data-name=${report.reportName},data-generatedby=${report.generatedBy},
+                       data-filename=${report.fileName},data-filesize=${report.fileSize}">
+            <td th:text="${'RPT-' + #numbers.formatInteger(report.id, 3)}">RPT-001</td>
+            <td><span class="report-type-icon">📄</span><span th:text="${report.reportName}">Report Name</span></td>
+            <td th:switch="${report.reportType}">
+              <span th:case="'INCIDENT'" th:text="#{reports.filter.type.incident}">Incident Report</span>
+              <span th:case="'ANALYTICS'" th:text="#{reports.filter.type.analytics}">Analytics Report</span>
+              <span th:case="'ZONE'" th:text="#{reports.filter.type.zone}">Zone Report</span>
+              <span th:case="'OFFICER'" th:text="#{reports.filter.type.officer}">Officer Report</span>
+              <span th:case="*" th:text="${report.reportType}">Type</span>
+            </td>
+            <td th:text="${report.generatedBy}">Generated By</td>
+            <td th:text="${report.generatedAt != null ? #temporals.format(report.generatedAt,'dd MMM yyyy') : '—'}">Date</td>
+            <td th:text="${report.fileSize != null ? report.fileSize : '—'}">Size</td>
+            <td th:switch="${report.status}">
+              <span class="badge-status badge-generated" th:case="'GENERATED'" th:text="#{reports.filter.status.generated}">Generated</span>
+              <span class="badge-status badge-failed" th:case="'FAILED'" th:text="#{reports.filter.status.failed}">Failed</span>
+              <span class="badge-status badge-pending" th:case="*" th:text="#{reports.filter.status.pending}">Pending</span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <a th:if="${report.status == 'GENERATED'}"
+                   th:href="@{'/reports/download/' + ${report.id}}"
+                   class="act-btn download" th:title="#{reports.action.download.title}">
+                  <i class="bi bi-download"></i>
+                </a>
+                <button th:unless="${report.status == 'GENERATED'}" class="act-btn download" disabled aria-disabled="true"
+                        th:title="#{reports.action.download.disabledTitle}">
+                  <i class="bi bi-download"></i>
+                </button>
+                <button class="act-btn view" th:onclick="'viewReportMeta(this)'"><i class="bi bi-eye"></i></button>
+                <button class="act-btn delete" th:onclick="'deleteReport(' + ${report.id} + ')'"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pagination">
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <button class="pg-btn"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Generate Report modal -->
+<div id="generateReportOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:9999;">
+  <div style="background:#fff;border-radius:12px;padding:24px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);font-family:'Segoe UI', Roboto, sans-serif;">
+    <h3 style="margin-bottom:16px;color:#1a1f2e;font-size:1.1rem;" th:text="#{reports.modal.generate.title}">Generate New Report</h3>
+    <form th:action="@{/reports/generate}" method="post">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.8rem;color:#555;display:block;margin-bottom:6px;" th:text="#{reports.modal.generate.nameLabel}">Report Name</label>
+        <input type="text" name="reportName" required
+               style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;font-size:0.85rem;">
+      </div>
+      <div style="margin-bottom:18px;">
+        <label style="font-size:0.8rem;color:#555;display:block;margin-bottom:6px;" th:text="#{reports.modal.generate.typeLabel}">Report Type</label>
+        <select name="reportType" required
+                style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;font-size:0.85rem;">
+          <option value="INCIDENT" th:text="#{reports.filter.type.incident}">Incident Report</option>
+          <option value="ANALYTICS" th:text="#{reports.filter.type.analytics}">Analytics Report</option>
+          <option value="ZONE" th:text="#{reports.filter.type.zone}">Zone Report</option>
+          <option value="OFFICER" th:text="#{reports.filter.type.officer}">Officer Report</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" style="flex:1;background:#28a745;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:600;cursor:pointer;" th:text="#{reports.modal.generate.submit}">Generate</button>
+        <button type="button" onclick="hideGenerateModal()" style="flex:1;background:#eee;color:#333;border:none;border-radius:8px;padding:10px;font-weight:600;cursor:pointer;" th:text="#{reports.modal.generate.cancel}">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<form id="deleteReportForm" method="post" style="display:none;"></form>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  var i18n = {
+    deleteConfirm: /*[[#{reports.action.delete.confirm}]]*/ 'Are you sure you want to delete this report? This action cannot be undone.',
+    exportNoData: /*[[#{reports.export.noData}]]*/ 'No reports available to export.',
+    exportFileName: /*[[#{reports.export.filename}]]*/ 'reports_export',
+    noMatching: /*[[#{reports.table.noMatching}]]*/ 'No reports found',
+    modalTitle: /*[[#{reports.modal.view.title}]]*/ 'Report Details',
+    modalName: /*[[#{reports.modal.view.name}]]*/ 'Name',
+    modalType: /*[[#{reports.modal.view.type}]]*/ 'Type',
+    modalStatus: /*[[#{reports.modal.view.status}]]*/ 'Status',
+    modalGeneratedBy: /*[[#{reports.modal.view.generatedBy}]]*/ 'Generated By',
+    modalDate: /*[[#{reports.modal.view.date}]]*/ 'Date',
+    modalFileName: /*[[#{reports.modal.view.fileName}]]*/ 'File Name',
+    modalFileSize: /*[[#{reports.modal.view.fileSize}]]*/ 'File Size',
+    modalClose: /*[[#{reports.modal.view.close}]]*/ 'Close'
+  };
+  /*]]>*/
+</script>
+
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    sidebar.style.display = (sidebar.style.display === 'none') ? 'flex' : 'none';
+  }
+
+  function showGenerateModal() {
+    document.getElementById('generateReportOverlay').style.display = 'flex';
+  }
+  function hideGenerateModal() {
+    document.getElementById('generateReportOverlay').style.display = 'none';
+  }
+
+  function deleteReport(id) {
+    if (!confirm(i18n.deleteConfirm)) return;
+    const form = document.getElementById('deleteReportForm');
+    form.action = '/reports/delete/' + id;
+    form.submit();
+  }
+
+  function viewReportMeta(btn) {
+    const row = btn.closest('tr');
+    if (!row) return;
+    const html =
+      '<h3 style="margin-bottom:14px;color:#1a1f2e;">' + i18n.modalTitle + '</h3>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + i18n.modalName + ':</strong> ' + (row.getAttribute('data-name') || '—') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + i18n.modalType + ':</strong> ' + (row.getAttribute('data-type') || '—') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + i18n.modalStatus + ':</strong> ' + (row.getAttribute('data-status') || '—') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + i18n.modalGeneratedBy + ':</strong> ' + (row.getAttribute('data-generatedby') || '—') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + i18n.modalDate + ':</strong> ' + (row.getAttribute('data-date') || '—') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + i18n.modalFileName + ':</strong> ' + (row.getAttribute('data-filename') || '—') + '</p>' +
+      '<p style="margin:6px 0;font-size:0.88rem;"><strong>' + i18n.modalFileSize + ':</strong> ' + (row.getAttribute('data-filesize') || '—') + '</p>' +
+      '<button onclick="this.closest(\'div\').parentElement.style.display=\'none\'" style="margin-top:14px;background:#28a745;color:#fff;border:none;border-radius:8px;padding:9px 20px;font-weight:600;cursor:pointer;">' + i18n.modalClose + '</button>';
+
+    let overlay = document.getElementById('viewReportOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'viewReportOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.style.display = 'none'; });
+      document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = '';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#fff;border-radius:12px;padding:24px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);font-family:Segoe UI, Roboto, sans-serif;';
+    box.innerHTML = html;
+    overlay.appendChild(box);
+    overlay.style.display = 'flex';
+  }
+
+  function applyReportFilters() {
+    const topbarKeyword = (document.getElementById('topbarReportSearch').value || '').trim().toLowerCase();
+    const typeVal = document.getElementById('reportTypeFilter').value;
+    const statusVal = document.getElementById('reportStatusFilter').value;
+    const dateFrom = document.getElementById('reportDateFrom').value;
+    const dateTo = document.getElementById('reportDateTo').value;
+
+    const tbody = document.getElementById('reportsTableBody');
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll('tr.report-row');
+    let visibleCount = 0;
+
+    rows.forEach(function (row) {
+      const type = row.getAttribute('data-type') || '';
+      const status = row.getAttribute('data-status') || '';
+      const date = row.getAttribute('data-date') || '';
+      const fileName = (row.getAttribute('data-filename') || '').toLowerCase();
+      const rowText = ((row.textContent || '') + ' ' + fileName).toLowerCase();
+
+      const typeMatch = typeVal === 'ALL' || type === typeVal;
+      const statusMatch = statusVal === 'ALL' || status === statusVal;
+      const fromMatch = dateFrom === '' || (date !== '' && date >= dateFrom);
+      const toMatch = dateTo === '' || (date !== '' && date <= dateTo);
+      const searchMatch = topbarKeyword === '' || rowText.includes(topbarKeyword);
+
+      const match = typeMatch && statusMatch && fromMatch && toMatch && searchMatch;
+      row.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+
+    let emptyRow = document.getElementById('reportsEmptyRow');
+    if (rows.length > 0 && visibleCount === 0) {
+      if (!emptyRow) {
+        emptyRow = document.createElement('tr');
+        emptyRow.id = 'reportsEmptyRow';
+        const td = document.createElement('td');
+        td.colSpan = 8;
+        td.style.cssText = 'text-align:center;padding:30px;color:#888;';
+        td.textContent = i18n.noMatching;
+        emptyRow.appendChild(td);
+        tbody.appendChild(emptyRow);
+      }
+      emptyRow.style.display = '';
+    } else if (emptyRow) {
+      emptyRow.style.display = 'none';
+    }
+  }
+
+  function exportAllReports() {
+    const tbody = document.getElementById('reportsTableBody');
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll('tr.report-row')).filter(function (row) {
+      return row.style.display !== 'none';
+    });
+
+    if (!rows.length) {
+      alert(i18n.exportNoData);
+      return;
+    }
+
+    const header = ['Report Name', 'Type', 'Generated By', 'Date', 'File Name', 'File Size', 'Status'];
+    const csvLines = [header.join(',')];
+
+    rows.forEach(function (row) {
+      const line = [
+        (row.getAttribute('data-name') || '').replace(/,/g, ' '),
+        row.getAttribute('data-type') || '',
+        (row.getAttribute('data-generatedby') || '').replace(/,/g, ' '),
+        row.getAttribute('data-date') || '',
+        row.getAttribute('data-filename') || '',
+        row.getAttribute('data-filesize') || '',
+        row.getAttribute('data-status') || ''
+      ];
+      csvLines.push(line.join(','));
+    });
+
+    const csvContent = csvLines.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = i18n.exportFileName + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
